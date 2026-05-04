@@ -1,0 +1,57 @@
+<div class="favorites-container">
+  <h1>My Favorites</h1>
+
+  <!-- Filter Section -->
+  <div class="filter-section">
+    <label for="filter">Filter by type:</label>
+    <select 
+      id="filter"
+      [(ngModel)]="selectedFilter"
+      (change)="onFilterChange(selectedFilter)"
+    >
+      <option *ngFor="let type of filterTypes" [value]="type.value">
+        {{ type.label }}
+      </option>
+    </select>
+  </div>
+
+  <!-- Sort Section -->
+  <div class="sort-section">
+    <label>Sort by:</label>
+    <button (click)="onSort('recent')">Most Recent</button>
+    <button (click)="onSort('used')">Most Used</button>
+    <button (click)="onSort('name')">Name</button>
+  </div>
+
+  <!-- Favorites List -->
+  <div class="favorites-list">
+    <div *ngIf="favorites.length === 0" class="empty-state">
+      <p>No Collection yet. Start adding your to your Collection!</p>
+    </div>
+
+    <div *ngFor="let favorite of favorites" class="favorite-item">
+      <div class="favorite-header">
+        <h3>{{ favorite.name }}</h3>
+        <button class="btn-remove" (click)="onRemoveFavorite(favorite.id)">
+          Remove
+        </button>
+      </div>
+
+      <div class="favorite-type">Type: {{ favorite.type }}</div>
+      
+      <!-- TODO: Add tags section -->
+      <div class="tags-section">
+        <p>Tags section coming soon...</p>
+      </div>
+
+      <!-- TODO: Add notes section -->
+      <div class="notes-section">
+        <h4>Notes</h4>
+        <p>{{ favorite.notes || 'No notes yet' }}</p>
+        <button class="btn-add-note" (click)="onAddNote(favorite.id)">
+          Add/Edit Note
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

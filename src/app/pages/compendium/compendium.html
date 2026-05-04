@@ -1,0 +1,52 @@
+<div class="landing-container">
+  <!-- Large Search Bar -->
+  <div class="search-section">
+    <h1>Welcome to D&D API</h1>
+    <div class="search-bar">
+      <input 
+        type="text" 
+        [(ngModel)]="searchQuery"
+        placeholder="Search D&D content..."
+        (keyup.enter)="onSearch()"
+      />
+      <button (click)="onSearch()">Search</button>
+    </div>
+  </div>
+
+  <!-- Category Sections -->
+  <div class="categories-section">
+    <h2>Browse by Category</h2>
+    <div class="categories-grid">
+      <div 
+        *ngFor="let category of categories" 
+        class="category-card"
+        (click)="onCategoryClick(category.name)"
+      >
+        <div class="category-icon">{{ category.icon }}</div>
+        <div class="category-name">{{ category.name }}</div>
+        <!-- TODO: Add loading state for category content -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured Content Section -->
+  <div class="featured-section">
+    <h2>Featured Content</h2>
+    <!-- TODO: Add featured items here -->
+    <p>Featured items coming soon...</p>
+  </div>
+
+  <!-- Recent Updates Section -->
+  <div class="recent-updates-section">
+    <h2>Recent Updates</h2>
+    <!-- TODO: Add recent updates list -->
+    <p>Recent updates coming soon...</p>
+  </div>
+
+  <!-- Quick Filters -->
+  <div class="quick-filters-section">
+    <h2>Quick Filters</h2>
+    <!-- TODO: Add quick filter buttons -->
+    <p>Quick filters coming soon...</p>
+  </div>
+</div>

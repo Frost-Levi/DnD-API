@@ -1,0 +1,42 @@
+<nav class="top-navbar">
+  <div class="navbar-content">
+    <!-- Logo/Brand -->
+    <div class="navbar-brand">
+      <h2>D&D API</h2>
+    </div>
+
+    <!-- Navigation Links -->
+    <div class="navbar-links">
+      <button 
+        class="nav-link"
+        (click)="onNavigate('compendium')"
+      >
+        Compendium
+      </button>
+      <button 
+        class="nav-link"
+        (click)="onNavigate('collection')"
+      >
+        Collection
+      </button>
+      <button 
+        class="nav-link"
+        (click)="onNavigate('session-planner')"
+      >
+        Session Planner
+      </button>
+    </div>
+
+    <!-- User Section -->
+    <div class="navbar-user">
+      <!-- TODO: Display current user name -->
+      <span class="user-name">{{ currentUser?.name || 'Guest' }}</span>
+      <button class="btn-profile" (click)="onUserProfile()">
+        👤
+      </button>
+      <button class="btn-logout" (click)="onLogout()">
+        Logout
+      </button>
+    </div>
+  </div>
+</nav>

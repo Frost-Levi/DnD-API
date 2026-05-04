@@ -1,0 +1,144 @@
+.session-planner-container {
+  padding: 2rem;
+
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    color: #333;
+  }
+}
+
+.create-session-section {
+  margin-bottom: 2rem;
+
+  .btn-create {
+    padding: 0.75rem 1.5rem;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.3s ease;
+
+    &:hover {
+      background: #5568d3;
+    }
+  }
+}
+
+.sessions-layout {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 2rem;
+}
+
+.sessions-list {
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 1.5rem;
+
+  h2 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    color: #333;
+  }
+
+  .empty-state {
+    color: #666;
+    text-align: center;
+    padding: 2rem 0;
+  }
+
+  .session-item {
+    padding: 1rem;
+    background: white;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    &:hover {
+      background: #efefef;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+  }
+}
+
+.session-details {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 2rem;
+  min-height: 500px;
+
+  .no-session-selected {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    color: #999;
+    text-align: center;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    color: #333;
+  }
+}
+
+.section {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: #f9f9f9;
+  border-radius: 8px;
+  border-left: 4px solid #667eea;
+
+  h3 {
+    margin-top: 0;
+    color: #333;
+    margin-bottom: 1rem;
+  }
+
+  button {
+    padding: 0.5rem 1rem;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background 0.3s ease;
+
+    &:hover {
+      background: #5568d3;
+    }
+  }
+
+  .links-placeholder,
+  .notes-placeholder,
+  .tracker-placeholder,
+  .npc-placeholder,
+  .quests-placeholder,
+  .checklist-placeholder {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 4px;
+    color: #999;
+    text-align: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .sessions-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sessions-list {
+    max-height: 200px;
+    overflow-y: auto;
+  }
+}

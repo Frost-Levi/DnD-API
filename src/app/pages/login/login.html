@@ -1,0 +1,55 @@
+<div class="login-container">
+  <div class="login-card">
+    <h1>D&D API Login</h1>
+    
+    <form (ngSubmit)="onSignIn()">
+      <!-- Email/Username Input -->
+      <div class="form-group">
+        <label for="email">Email or Username</label>
+        <input 
+          id="email" 
+          type="text" 
+          [(ngModel)]="email" 
+          name="email"
+          placeholder="Enter your email or username"
+        />
+      </div>
+
+      <!-- Password Input -->
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input 
+          id="password" 
+          type="password" 
+          [(ngModel)]="password" 
+          name="password"
+          placeholder="Enter your password"
+        />
+      </div>
+
+      <!-- Remember Me Checkbox -->
+      <div class="form-group checkbox">
+        <input 
+          id="remember" 
+          type="checkbox" 
+          [(ngModel)]="rememberMe" 
+          name="rememberMe"
+        />
+        <label for="remember">Remember me</label>
+      </div>
+
+      <!-- Sign In Button -->
+      <button type="submit" class="btn-primary">Sign In</button>
+    </form>
+
+    <!-- Additional Options -->
+    <div class="additional-options">
+      <button type="button" class="link-btn" (click)="onForgotPassword()">
+        Forgot password?
+      </button>
+      <button type="button" class="link-btn" (click)="onContinueAsGuest()">
+        Continue as guest
+      </button>
+    </div>
+  </div>
+</div>

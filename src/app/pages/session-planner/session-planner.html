@@ -1,0 +1,82 @@
+<div class="session-planner-container">
+  <h1>Session Planner</h1>
+
+  <!-- Create New Session Button -->
+  <div class="create-session-section">
+    <button class="btn-create" (click)="onCreateNewSession()">
+      + Create New Session
+    </button>
+  </div>
+
+  <div class="sessions-layout">
+    <!-- Sessions List -->
+    <div class="sessions-list">
+      <h2>Sessions</h2>
+      <div *ngIf="sessions.length === 0" class="empty-state">
+        <p>No sessions yet. Create one to get started!</p>
+      </div>
+      <div *ngFor="let session of sessions" class="session-item">
+        <!-- TODO: Add session items -->
+      </div>
+    </div>
+
+    <!-- Session Details -->
+    <div class="session-details">
+      <div *ngIf="!currentSession" class="no-session-selected">
+        <p>Select a session or create a new one to get started</p>
+      </div>
+
+      <div *ngIf="currentSession" class="session-content">
+        <h2>{{ currentSession.name }}</h2>
+
+        <!-- Saved Links Section -->
+        <div class="section saved-links">
+          <h3>Saved Links</h3>
+          <!-- TODO: Display saved links with edit/remove buttons -->
+          <button (click)="onSaveLink(currentSession.id)">+ Add Link</button>
+          <div class="links-placeholder">Links coming soon...</div>
+        </div>
+
+        <!-- Encounter Notes Section -->
+        <div class="section encounter-notes">
+          <h3>Encounter Notes</h3>
+          <!-- TODO: Display encounter notes -->
+          <button (click)="onAddEncounter(currentSession.id)">+ Add Encounter</button>
+          <div class="notes-placeholder">Encounters coming soon...</div>
+        </div>
+
+        <!-- Initiative Tracker Section -->
+        <div class="section initiative-tracker">
+          <h3>Initiative Tracker</h3>
+          <!-- TODO: Display initiative tracker -->
+          <button (click)="onInitiativeTracker(currentSession.id)">Open Tracker</button>
+          <div class="tracker-placeholder">Initiative coming soon...</div>
+        </div>
+
+        <!-- NPC List Section -->
+        <div class="section npc-list">
+          <h3>NPC List</h3>
+          <!-- TODO: Display NPCs -->
+          <button (click)="onAddNPC(currentSession.id)">+ Add NPC</button>
+          <div class="npc-placeholder">NPCs coming soon...</div>
+        </div>
+
+        <!-- Quest List Section -->
+        <div class="section quest-list">
+          <h3>Quest List</h3>
+          <!-- TODO: Display quests -->
+          <button (click)="onAddQuest(currentSession.id)">+ Add Quest</button>
+          <div class="quests-placeholder">Quests coming soon...</div>
+        </div>
+
+        <!-- Session Checklist Section -->
+        <div class="section session-checklist">
+          <h3>Session Checklist</h3>
+          <!-- TODO: Display checklist items -->
+          <button (click)="onSessionChecklist(currentSession.id)">View Checklist</button>
+          <div class="checklist-placeholder">Checklist coming soon...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

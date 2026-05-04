@@ -1,3 +1,15 @@
 import { Routes } from '@angular/router';
+import { LoginComponent } from './pages/login/login';
+import { CompendiumComponent } from './pages/compendium/compendium';
+import { CollectionComponent } from './pages/collection/collection';
+import { SessionPlannerComponent } from './pages/session-planner/session-planner';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: '', redirectTo: '/login', pathMatch: 'full' },
+  { path: 'login', component: LoginComponent },
+  { path: 'compendium', component: CompendiumComponent },
+  { path: 'collection', component: CollectionComponent },
+  { path: 'session-planner', component: SessionPlannerComponent },
+  // TODO: Add 404 catch-all route
+  // { path: '**', redirectTo: '/login' }
+];
