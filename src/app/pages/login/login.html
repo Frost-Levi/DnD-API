@@ -1,17 +1,45 @@
 <div class="login-container">
   <div class="login-card">
-    <h1>D&D API Login</h1>
-    
-    <form (ngSubmit)="onSignIn()">
-      <!-- Email/Username Input -->
+    <div class="hero-copy">
+      <p class="eyebrow">Firebase Auth</p>
+      <h1>{{ mode === 'login' ? 'Sign in to D&D API' : 'Create your account' }}</h1>
+      <p class="subcopy">
+        Use Google, email and password, or continue as a guest.
+      </p>
+    </div>
+
+    <div class="mode-switch">
+      <button type="button" class="mode-btn" [class.active]="mode === 'login'" (click)="setMode('login')">Sign In</button>
+      <button type="button" class="mode-btn" [class.active]="mode === 'register'" (click)="setMode('register')">Create Account</button>
+    </div>
+
+    <div class="feedback error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    <div class="feedback success" *ngIf="successMessage">{{ successMessage }}</div>
+
+    <form (ngSubmit)="onSubmit()">
+      <!-- Username Input (create account only) -->
+      <div class="form-group" *ngIf="mode === 'register'">
+        <label for="username">Username</label>
+        <input 
+          id="username" 
+          type="text" 
+          [(ngModel)]="username" 
+          name="username"
+          placeholder="Choose a username"
+          autocomplete="nickname"
+        />
+      </div>
+
+      <!-- Email Input -->
       <div class="form-group">
-        <label for="email">Email or Username</label>
+        <label for="email">Email Address</label>
         <input 
           id="email" 
           type="text" 
           [(ngModel)]="email" 
           name="email"
-          placeholder="Enter your email or username"
+          placeholder="Enter your email address"
+          autocomplete="email"
         />
       </div>
 
@@ -24,6 +52,7 @@
           [(ngModel)]="password" 
           name="password"
           placeholder="Enter your password"
+          autocomplete="current-password"
         />
       </div>
 
@@ -39,13 +68,22 @@
       </div>
 
       <!-- Sign In Button -->
-      <button type="submit" class="btn-primary">Sign In</button>
+      <button type="submit" class="btn-primary" [disabled]="loading">
+        {{ loading ? 'Please wait...' : (mode === 'login' ? 'Sign In' : 'Create Account') }}
+      </button>
     </form>
+
+    <button type="button" class="btn-google" (click)="onGoogleSignIn()" [disabled]="loading">
+      Continue with Google
+    </button>
 
     <!-- Additional Options -->
     <div class="additional-options">
       <button type="button" class="link-btn" (click)="onForgotPassword()">
         Forgot password?
+      </button>
+      <button type="button" class="link-btn" *ngIf="mode === 'login'" (click)="setMode('register')">
+        Create account
       </button>
       <button type="button" class="link-btn" (click)="onContinueAsGuest()">
         Continue as guest

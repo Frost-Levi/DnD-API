@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Router } from '@angular/router';
+
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-top-navbar',
@@ -11,26 +13,28 @@ import { Router } from '@angular/router';
   styleUrl: './top-navbar.scss'
 })
 export class TopNavbarComponent {
-  currentUser: any = null;
+  currentUserLabel = 'Guest';
 
-  constructor(private router: Router) {
-    // TODO: Get current user from auth service
+  constructor(
+    private router: Router,
+    private authService: AuthService
+  ) {
+    effect(() => {
+      const user = this.authService.currentUser();
+      this.currentUserLabel = user?.displayName?.trim() || user?.email || 'Guest';
+    });
   }
 
   onNavigate(page: string) {
-    // TODO: Implement navigation
-    console.log('Navigate to:', page);
     this.router.navigate([`/${page}`]);
   }
 
-  onLogout() {
-    // TODO: Implement logout logic
-    console.log('Logout clicked');
+  async onLogout(): Promise<void> {
+    await this.authService.logout();
     this.router.navigate(['/login']);
   }
 
   onUserProfile() {
-    // TODO: Open user profile menu
-    console.log('User profile clicked');
+    this.router.navigate(['/login']);
   }
 }

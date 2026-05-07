@@ -1,54 +1,40 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { FavoritesService } from '../../services/favorites.service';
+import { DndApiCategory, DndApiService } from '../../services/dnd-api.service';
 
 @Component({
   selector: 'app-collection',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule],
   templateUrl: './collection.html',
   styleUrl: './collection.scss'
 })
 export class CollectionComponent implements OnInit {
-  favorites: any[] = [];
-  selectedFilter = 'all';
+  categories: DndApiCategory[] = [];
+  loading = false;
+  errorMessage = '';
 
-  // TODO: Define filter types
-  filterTypes = [
-    { value: 'all', label: 'All' },
-    { value: 'spells', label: 'Spells' },
-    { value: 'monsters', label: 'Monsters' },
-    { value: 'items', label: 'Items' },
-    { value: 'articles', label: 'Articles' }
-  ];
-
-  constructor(private favoritesService: FavoritesService) {}
+  constructor(private dndApiService: DndApiService) {}
 
   ngOnInit() {
-    // TODO: Load favorites from service
-    // this.favorites = this.favoritesService.getFavorites();
-    console.log('Favorites page loaded');
+    this.loadCategories();
   }
 
-  onFilterChange(filter: string) {
-    // TODO: Filter favorites by type
-    console.log('Filter changed to:', filter);
-    this.selectedFilter = filter;
+  async loadCategories() {
+    this.loading = true;
+    this.errorMessage = '';
+
+    try {
+      this.categories = await this.dndApiService.getCategories();
+    } catch {
+      this.categories = [];
+      this.errorMessage = 'Unable to load Compendium categories right now.';
+    } finally {
+      this.loading = false;
+    }
   }
 
-  onAddNote(favoriteId: string) {
-    // TODO: Open modal or form to add note
-    console.log('Add note clicked for:', favoriteId);
-  }
-
-  onRemoveFavorite(favoriteId: string) {
-    // TODO: Remove from favorites
-    console.log('Remove favorite clicked for:', favoriteId);
-  }
-
-  onSort(sortBy: string) {
-    // TODO: Sort favorites
-    console.log('Sort by:', sortBy);
+  trackByIndex(_: number, category: DndApiCategory) {
+    return category.index;
   }
 }

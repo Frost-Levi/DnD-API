@@ -1,7 +1,8 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet, Router } from '@angular/router';
+import { Component, signal, effect } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TopNavbarComponent } from './components/top-navbar/top-navbar';
+import { AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -11,15 +12,11 @@ import { TopNavbarComponent } from './components/top-navbar/top-navbar';
 })
 export class App {
   protected readonly title = signal('dnd-api');
-  
-  // TODO: Track if user is authenticated
   isAuthenticated = false;
 
-  constructor(private router: Router) {
-    // TODO: Subscribe to router events to determine if user is on login page
-    this.router.events.subscribe(() => {
-      // TODO: Set isAuthenticated based on current route
-      this.isAuthenticated = this.router.url !== '/login';
+  constructor(private authService: AuthService) {
+    effect(() => {
+      this.isAuthenticated = !!this.authService.currentUser();
     });
   }
 }

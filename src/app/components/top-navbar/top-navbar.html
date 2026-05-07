@@ -29,11 +29,8 @@
 
     <!-- User Section -->
     <div class="navbar-user">
-      <!-- TODO: Display current user name -->
-      <span class="user-name">{{ currentUser?.name || 'Guest' }}</span>
-      <button class="btn-profile" (click)="onUserProfile()">
-        👤
-      </button>
+      <span class="user-name">{{ currentUserLabel }}</span>
+      <button class="btn-profile" (click)="onUserProfile()">{{ currentUserLabel.slice(0, 1) }}</button>
       <button class="btn-logout" (click)="onLogout()">
         Logout
       </button>

@@ -1,57 +1,37 @@
-<div class="favorites-container">
-  <h1>My Favorites</h1>
+<div class="compendium-page">
+  <section class="page-header">
+    <p class="eyebrow">D&D 5e API</p>
+    <h1>Compendium</h1>
+    <p class="page-description">
+      Browse the live API categories and jump into the D&D resources available today.
+    </p>
+  </section>
 
-  <!-- Filter Section -->
-  <div class="filter-section">
-    <label for="filter">Filter by type:</label>
-    <select 
-      id="filter"
-      [(ngModel)]="selectedFilter"
-      (change)="onFilterChange(selectedFilter)"
-    >
-      <option *ngFor="let type of filterTypes" [value]="type.value">
-        {{ type.label }}
-      </option>
-    </select>
-  </div>
-
-  <!-- Sort Section -->
-  <div class="sort-section">
-    <label>Sort by:</label>
-    <button (click)="onSort('recent')">Most Recent</button>
-    <button (click)="onSort('used')">Most Used</button>
-    <button (click)="onSort('name')">Name</button>
-  </div>
-
-  <!-- Favorites List -->
-  <div class="favorites-list">
-    <div *ngIf="favorites.length === 0" class="empty-state">
-      <p>No Collection yet. Start adding your to your Collection!</p>
+  <section class="category-section">
+    <div *ngIf="loading" class="status-card loading-state">
+      Loading Compendium categories...
     </div>
 
-    <div *ngFor="let favorite of favorites" class="favorite-item">
-      <div class="favorite-header">
-        <h3>{{ favorite.name }}</h3>
-        <button class="btn-remove" (click)="onRemoveFavorite(favorite.id)">
-          Remove
-        </button>
-      </div>
+    <div *ngIf="!loading && errorMessage" class="status-card error-state">
+      {{ errorMessage }}
+    </div>
 
-      <div class="favorite-type">Type: {{ favorite.type }}</div>
-      
-      <!-- TODO: Add tags section -->
-      <div class="tags-section">
-        <p>Tags section coming soon...</p>
-      </div>
+    <div *ngIf="!loading && !errorMessage" class="category-grid">
+      <article
+        class="category-card"
+        *ngFor="let category of categories; trackBy: trackByIndex"
+      >
+        <div class="card-index">{{ category.index }}</div>
+        <h2>{{ category.name }}</h2>
+        <p>Explore the live {{ category.name | lowercase }} resource from the D&D 5e API.</p>
+        <a [href]="'https://www.dnd5eapi.co' + category.url" target="_blank" rel="noreferrer">
+          Open API endpoint
+        </a>
+      </article>
 
-      <!-- TODO: Add notes section -->
-      <div class="notes-section">
-        <h4>Notes</h4>
-        <p>{{ favorite.notes || 'No notes yet' }}</p>
-        <button class="btn-add-note" (click)="onAddNote(favorite.id)">
-          Add/Edit Note
-        </button>
+      <div *ngIf="categories.length === 0" class="status-card empty-state">
+        No categories were returned.
       </div>
     </div>
-  </div>
+  </section>
 </div>

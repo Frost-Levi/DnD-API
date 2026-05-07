@@ -1,0 +1,186 @@
+<div class="category-detail-page">
+  <!-- Back Button & Breadcrumbs -->
+  <header class="detail-header">
+    <button class="btn-back" (click)="goBack()">← Back</button>
+    <nav class="breadcrumbs">
+      <a
+        *ngFor="let crumb of breadcrumbs; let last = last"
+        [routerLink]="crumb.path"
+        [class.active]="last"
+      >
+        {{ crumb.label }}
+      </a>
+    </nav>
+  </header>
+
+  <!-- Content Section -->
+  <section class="content-section">
+    <div *ngIf="loading" class="status-card loading-state">
+      Loading items...
+    </div>
+
+    <div *ngIf="!loading && errorMessage" class="status-card error-state">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Terminal Item Detail View -->
+    <div *ngIf="!loading && !errorMessage && isTerminalItem && terminalItemData" class="item-detail">
+      <div class="detail-hero">
+        <div class="hero-content">
+          <h1>{{ terminalItemData.name }}</h1>
+        </div>
+      </div>
+
+      <div class="detail-container">
+        <!-- Main Properties Grid -->
+        <div class="detail-grid">
+          <ng-container *ngFor="let entry of (terminalItemData | keyvalue)">
+            <div 
+              *ngIf="shouldDisplaySimpleProperty(entry.key, entry.value)"
+              class="detail-item"
+            >
+              <div class="detail-label">{{ getFieldName(entry.key) }}</div>
+              <div class="detail-value">{{ entry.value }}</div>
+            </div>
+          </ng-container>
+        </div>
+
+        <!-- Complex Properties Section -->
+        <ng-container *ngFor="let entry of (terminalItemData | keyvalue)">
+          <div 
+            class="complex-property"
+            *ngIf="shouldDisplayComplexProperty(entry.key, entry.value)"
+          >
+            <h3>{{ getFieldName(entry.key) }}</h3>
+          <div class="complex-content">
+            <div *ngIf="isArray(entry.value) && entry.value.length > 0" class="array-display">
+              <!-- Clickable Items Grid -->
+              <div *ngIf="isArrayOfItems(entry.value)" class="items-grid">
+                <article
+                  class="item-card clickable"
+                  *ngFor="let item of entry.value; trackBy: trackByIndex"
+                  (click)="onItemClick(item)"
+                  [class.terminal]="!item.url"
+                >
+                  <h3>{{ item.name }}</h3>
+                  <div class="item-arrow" *ngIf="item.url">→</div>
+                </article>
+              </div>
+              <div *ngIf="isArrayOfObjectRecords(entry.value)" class="object-cards-grid">
+                <article class="object-record-card" *ngFor="let item of entry.value; let last = last">
+                  <div class="object-record-header">
+                    <h4>{{ getRecordTitle(item) }}</h4>
+                  </div>
+                  <div class="object-record-body">
+                    <ng-container *ngFor="let prop of (item | keyvalue)">
+                      <!-- Check if this is an actions-like array -->
+                      <div *ngIf="isActionsArray(prop)" class="nested-nested-section">
+                        <div class="nested-nested-title">{{ getFieldName(prop.key) }}</div>
+                        <div class="nested-nested-grid">
+                          <article class="nested-nested-card" *ngFor="let nestedRecord of prop.value">
+                            <div class="nested-nested-record-title">{{ getRecordTitle(nestedRecord) }}</div>
+                            <div class="nested-nested-body">
+                              <div *ngFor="let nestedProp of (nestedRecord | keyvalue)" class="nested-nested-row">
+                                <strong>{{ getFieldName(nestedProp.key) }}:</strong>
+                                <span *ngIf="shouldDisplayNestedValue(nestedProp.value)">{{ formatNestedValue(nestedProp.value) }}</span>
+                              </div>
+                            </div>
+                          </article>
+                        </div>
+                      </div>
+                      <!-- Otherwise render as regular property -->
+                      <div *ngIf="!isActionsArray(prop)" class="prop-row">
+                        <strong>{{ getFieldName(prop.key) }}:</strong>
+                        <span *ngIf="shouldDisplayNestedValue(prop.value)">{{ formatNestedValue(prop.value) }}</span>
+                      </div>
+                    </ng-container>
+                  </div>
+                  <div *ngIf="!last" class="array-divider"></div>
+                </article>
+              </div>
+              <!-- Primitive Items List -->
+              <div *ngIf="!isArrayOfItems(entry.value) && !isArrayOfObjectRecords(entry.value)" class="items-list">
+                <div *ngFor="let item of entry.value; let last = last" class="list-item">
+                  <span *ngIf="typeof item === 'string' || typeof item === 'number'">{{ item }}</span>
+                  <div *ngIf="typeof item === 'object'" class="object-display">
+                    <div *ngFor="let prop of (item | keyvalue)" class="prop-row">
+                      <strong>{{ prop.key }}:</strong>
+                      <span *ngIf="shouldDisplayNestedValue(prop.value)">{{ formatNestedValue(prop.value) }}</span>
+                    </div>
+                  </div>
+                  <div *ngIf="!last" class="array-divider"></div>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="isLinkObject(entry.value)" class="linked-entry-section">
+              <button type="button" class="linked-entry-card" (click)="goToTerminalLink(entry.value.url)">
+                <div class="linked-entry-title">{{ getLinkButtonLabel(entry.value) }}</div>
+                <div class="linked-entry-arrow">→</div>
+              </button>
+            </div>
+            <div *ngIf="!isArray(entry.value) && !isLinkObject(entry.value)" class="object-display">
+              <ng-container *ngFor="let prop of (entry.value | keyvalue)">
+                <div *ngIf="!isArrayOfObjectRecords(prop.value)" class="prop-row">
+                  <strong>{{ getFieldName(prop.key) }}:</strong> 
+                  <span *ngIf="shouldDisplayNestedValue(prop.value)">{{ formatNestedValue(prop.value) }}</span>
+                </div>
+                <div *ngIf="isArrayOfObjectRecords(prop.value)" class="nested-section">
+                  <h4 class="nested-section-title">{{ getFieldName(prop.key) }}</h4>
+                  <div class="nested-records-grid">
+                    <article class="nested-record-card" *ngFor="let record of prop.value">
+                      <div class="nested-record-title">{{ getRecordTitle(record) }}</div>
+                      <div class="nested-record-body">
+                        <ng-container *ngFor="let recordProp of (record | keyvalue)">
+                          <!-- Check if this is an actions-like array -->
+                          <div *ngIf="isActionsArray(recordProp)" class="nested-nested-section">
+                            <div class="nested-nested-title">{{ getFieldName(recordProp.key) }}</div>
+                            <div class="nested-nested-grid">
+                              <article class="nested-nested-card" *ngFor="let nestedRecord of recordProp.value">
+                                <div class="nested-nested-record-title">{{ getRecordTitle(nestedRecord) }}</div>
+                                <div class="nested-nested-body">
+                                  <div *ngFor="let nestedProp of (nestedRecord | keyvalue)" class="nested-nested-row">
+                                    <strong>{{ getFieldName(nestedProp.key) }}:</strong>
+                                    <span *ngIf="shouldDisplayNestedValue(nestedProp.value)">{{ formatNestedValue(nestedProp.value) }}</span>
+                                  </div>
+                                </div>
+                              </article>
+                            </div>
+                          </div>
+                          <!-- Otherwise render as regular property -->
+                          <div *ngIf="!isActionsArray(recordProp)" class="nested-record-row">
+                            <strong>{{ getFieldName(recordProp.key) }}:</strong>
+                            <span *ngIf="shouldDisplayNestedValue(recordProp.value)">{{ formatNestedValue(recordProp.value) }}</span>
+                          </div>
+                        </ng-container>
+                      </div>
+                    </article>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Items Grid (Navigable Items) -->
+    <div *ngIf="!loading && !errorMessage && !isTerminalItem && items.length > 0" class="items-grid">
+      <article
+        class="item-card"
+        *ngFor="let item of items; trackBy: trackByIndex"
+        (click)="onItemClick(item)"
+        [class.terminal]="!item.url"
+      >
+        <div class="item-index">{{ item.index }}</div>
+        <h3>{{ item.name }}</h3>
+        <p class="item-url" *ngIf="item.url">{{ item.url }}</p>
+        <div class="item-arrow" *ngIf="item.url">→</div>
+      </article>
+    </div>
+
+    <div *ngIf="!loading && !errorMessage && !isTerminalItem && items.length === 0" class="status-card empty-state">
+      No items found in this category.
+    </div>
+  </section>
+</div>
