@@ -12,22 +12,29 @@
     <!-- Sessions List -->
     <div class="sessions-list">
       <h2>Sessions</h2>
-      <div *ngIf="sessions.length === 0" class="empty-state">
-        <p>No sessions yet. Create one to get started!</p>
-      </div>
-      <div *ngFor="let session of sessions" class="session-item">
-        <!-- TODO: Add session items -->
-      </div>
+      @if (sessions.length === 0) {
+        <div class="empty-state">
+          <p>No sessions yet. Create one to get started!</p>
+        </div>
+      }
+      @for (session of sessions; track session.id) {
+        <div class="session-item">
+          <!-- TODO: Add session items -->
+        </div>
+      }
     </div>
 
     <!-- Session Details -->
     <div class="session-details">
-      <div *ngIf="!currentSession" class="no-session-selected">
-        <p>Select a session or create a new one to get started</p>
-      </div>
+      @if (!currentSession) {
+        <div class="no-session-selected">
+          <p>Select a session or create a new one to get started</p>
+        </div>
+      }
 
-      <div *ngIf="currentSession" class="session-content">
-        <h2>{{ currentSession.name }}</h2>
+      @if (currentSession) {
+        <div class="session-content">
+          <h2>{{ currentSession.name }}</h2>
 
         <!-- Saved Links Section -->
         <div class="section saved-links">
@@ -77,6 +84,6 @@
           <div class="checklist-placeholder">Checklist coming soon...</div>
         </div>
       </div>
-    </div>
+    }
   </div>
 </div>

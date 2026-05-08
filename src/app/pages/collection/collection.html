@@ -1,37 +1,59 @@
 <div class="compendium-page">
   <section class="page-header">
     <p class="eyebrow">D&D 5e API</p>
-    <h1>Compendium</h1>
+    <h1>Collection</h1>
     <p class="page-description">
-      Browse the live API categories and jump into the D&D resources available today.
+      Your saved quicklinks from the compendium. Click Save on any item to add it here.
     </p>
   </section>
 
   <section class="category-section">
-    <div *ngIf="loading" class="status-card loading-state">
-      Loading Compendium categories...
-    </div>
+    <section class="my-collection">
+      <h2>My Collection</h2>
+      @if (collectionItems().length > 0) {
+        <div class="collection-list">
+          @for (item of collectionItems(); track item.id) {
+            <article class="collection-item">
+              <a [routerLink]="getCompendiumRoute(item.path)">{{ item.title }}</a>
+              <div class="meta">Saved</div>
+            </article>
+          }
+        </div>
+      }
+      @if (collectionItems().length === 0) {
+        <div class="status-card empty-state">No saved items. Use the Save button on an item page to add to your collection.</div>
+      }
+    </section>
 
-    <div *ngIf="!loading && errorMessage" class="status-card error-state">
-      {{ errorMessage }}
-    </div>
+      @if (loading) {
+        <div class="status-card loading-state">
+          <svg class="spinner" viewBox="0 0 50 50" width="50" height="50">
+            <circle class="spinner-circle" cx="25" cy="25" r="20" fill="none" stroke-width="3"></circle>
+          </svg>
+          <p>Loading Compendium categories...</p>
+        </div>
+      }
 
-    <div *ngIf="!loading && !errorMessage" class="category-grid">
-      <article
-        class="category-card"
-        *ngFor="let category of categories; trackBy: trackByIndex"
-      >
-        <div class="card-index">{{ category.index }}</div>
-        <h2>{{ category.name }}</h2>
-        <p>Explore the live {{ category.name | lowercase }} resource from the D&D 5e API.</p>
-        <a [href]="'https://www.dnd5eapi.co' + category.url" target="_blank" rel="noreferrer">
-          Open API endpoint
-        </a>
-      </article>
-
-      <div *ngIf="categories.length === 0" class="status-card empty-state">
-        No categories were returned.
+    @if (!loading && errorMessage) {
+      <div class="status-card error-state">
+        {{ errorMessage }}
       </div>
-    </div>
+    }
+
+    @if (!loading && !errorMessage && categories && categories.length > 0) {
+      <div class="category-grid">
+        @for (category of categories; track category.index) {
+          <article class="category-card">
+            <div class="card-index">{{ category.index }}</div>
+            <h2>{{ category.name }}</h2>
+            <p>Explore the live {{ category.name | lowercase }} resource from the D&D 5e API.</p>
+            <a [href]="'https://www.dnd5eapi.co' + category.url" target="_blank" rel="noreferrer">
+              Open API endpoint
+            </a>
+          </article>
+        }
+        
+      </div>
+    }
   </section>
 </div>

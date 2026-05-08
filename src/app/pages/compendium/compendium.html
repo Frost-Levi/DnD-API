@@ -8,29 +8,36 @@
   </section>
 
   <section class="category-section">
-    <div *ngIf="loading" class="status-card loading-state">
-      Loading Compendium categories...
-    </div>
-
-    <div *ngIf="!loading && errorMessage" class="status-card error-state">
-      {{ errorMessage }}
-    </div>
-
-    <div *ngIf="!loading && !errorMessage" class="category-grid">
-      <article
-        class="category-card"
-        *ngFor="let category of categories; trackBy: trackByIndex"
-        (click)="onCategoryClick(category)"
-      >
-        <div class="card-index">{{ category.index }}</div>
-        <h2>{{ category.name }}</h2>
-        <p>Explore the live {{ category.name | lowercase }} resource from the D&D 5e API.</p>
-        <div class="card-arrow">→</div>
-      </article>
-
-      <div *ngIf="categories.length === 0" class="status-card empty-state">
-        No categories were returned.
+    @if (loading) {
+      <div class="status-card loading-state">
+        <svg class="spinner" viewBox="0 0 50 50" width="50" height="50">
+          <circle class="spinner-circle" cx="25" cy="25" r="20" fill="none" stroke-width="3"></circle>
+        </svg>
+        <p>Loading Compendium categories...</p>
       </div>
-    </div>
+    }
+
+    @if (!loading && errorMessage) {
+      <div class="status-card error-state">
+        {{ errorMessage }}
+      </div>
+    }
+
+    @if (!loading && !errorMessage) {
+      <div class="category-grid">
+        @for (category of categories; track category.index) {
+          <article
+            class="category-card"
+            (click)="onCategoryClick(category)"
+          >
+            <div class="card-index">{{ category.index }}</div>
+            <h2>{{ category.name }}</h2>
+            <p>Explore the live {{ category.name | lowercase }} resource from the D&D 5e API.</p>
+            <div class="card-arrow">→</div>
+          </article>
+        }
+
+      </div>
+    }
   </section>
 </div>

@@ -13,22 +13,32 @@
       <button type="button" class="mode-btn" [class.active]="mode === 'register'" (click)="setMode('register')">Create Account</button>
     </div>
 
-    <div class="feedback error" *ngIf="errorMessage">{{ errorMessage }}</div>
-    <div class="feedback success" *ngIf="successMessage">{{ successMessage }}</div>
+    <div class="feedback error" >
+      @if (errorMessage) {
+        {{ errorMessage }}
+      }
+    </div>
+    <div class="feedback success">
+      @if (successMessage) {
+        {{ successMessage }}
+      }
+    </div>
 
     <form (ngSubmit)="onSubmit()">
       <!-- Username Input (create account only) -->
-      <div class="form-group" *ngIf="mode === 'register'">
-        <label for="username">Username</label>
-        <input 
-          id="username" 
-          type="text" 
-          [(ngModel)]="username" 
-          name="username"
-          placeholder="Choose a username"
-          autocomplete="nickname"
-        />
-      </div>
+      @if (mode === 'register') {
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input 
+            id="username" 
+            type="text" 
+            [(ngModel)]="username" 
+            name="username"
+            placeholder="Choose a username"
+            autocomplete="nickname"
+          />
+        </div>
+      }
 
       <!-- Email Input -->
       <div class="form-group">
@@ -82,9 +92,11 @@
       <button type="button" class="link-btn" (click)="onForgotPassword()">
         Forgot password?
       </button>
-      <button type="button" class="link-btn" *ngIf="mode === 'login'" (click)="setMode('register')">
-        Create account
-      </button>
+      @if (mode === 'login') {
+        <button type="button" class="link-btn" (click)="setMode('register')">
+          Create account
+        </button>
+      }
       <button type="button" class="link-btn" (click)="onContinueAsGuest()">
         Continue as guest
       </button>

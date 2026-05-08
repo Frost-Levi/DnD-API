@@ -1,23 +1,35 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import { DndApiCategory, DndApiService } from '../../services/dnd-api.service';
+import { CollectionService } from '../../services/collection.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-collection',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './collection.html',
   styleUrl: './collection.scss'
 })
 export class CollectionComponent implements OnInit {
-  categories: DndApiCategory[] = [];
+  private dndApiService = inject(DndApiService);
+  private collectionService = inject(CollectionService);
+  private authService = inject(AuthService);
+
+  categories: any[] = [];
   loading = false;
   errorMessage = '';
+  collectionError = '';
 
-  constructor(private dndApiService: DndApiService) {}
+  // Expose the service's reactive collection signal directly to the template
+  collectionItems = this.collectionService.collectionItems;
+
 
   ngOnInit() {
-    this.loadCategories();
+    // The collection signal is prefetched at login and updated on saves.
+    // Template reads directly from collectionItems signal - no manual loading needed.
+    console.log('[CollectionComponent] initialized, reading from collectionItems signal');
   }
 
   async loadCategories() {
@@ -34,7 +46,13 @@ export class CollectionComponent implements OnInit {
     }
   }
 
-  trackByIndex(_: number, category: DndApiCategory) {
-    return category.index;
+  trackByIndex(_: number, item: any) {
+    return item.index || _;
+  }
+
+  getCompendiumRoute(path: string): string[] {
+    if (!path) return ['/compendium'];
+    const parts = path.replace(/^\//, '').split('/').filter(Boolean);
+    return ['/compendium', ...parts];
   }
 }

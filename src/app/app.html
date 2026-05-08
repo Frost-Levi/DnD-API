@@ -1,5 +1,7 @@
 <!-- Top Navigation Bar (shown after login) -->
-<app-top-navbar *ngIf="isAuthenticated"></app-top-navbar>
+@if (isAuthenticated) {
+  <app-top-navbar></app-top-navbar>
+}
 
 <!-- Main Router Outlet for Page Content -->
 <div class="app-content">

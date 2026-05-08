@@ -29,8 +29,15 @@ interface DndApiContentResponse {
 })
 export class DndApiService {
   private readonly apiRoot = 'https://www.dnd5eapi.co/api';
+  private _categoriesCache: DndApiCategory[] | null = null;
+  private _contentCache: Record<string, any[]> = {};
 
   async getCategories(): Promise<DndApiCategory[]> {
+    // return cached copy if present
+    if (this._categoriesCache) {
+      return this._categoriesCache;
+    }
+
     try {
       const response = await fetch(this.apiRoot);
 
@@ -57,6 +64,7 @@ export class DndApiService {
         }
       }
 
+      this._categoriesCache = categories;
       console.log('Parsed Categories:', categories);
       return categories;
     } catch (error) {
@@ -66,6 +74,12 @@ export class DndApiService {
   }
 
   async getContentByPath(path: string): Promise<DndApiItem[]> {
+    // check cache first
+    const cacheKey = path;
+    if (this._contentCache[cacheKey]) {
+      return this._contentCache[cacheKey];
+    }
+
     const fullUrl = `${this.apiRoot}${path}`;
     const response = await fetch(fullUrl);
 
@@ -76,22 +90,31 @@ export class DndApiService {
     const data = (await response.json()) as DndApiContentResponse;
     console.log(`API Response for ${path}:`, data);
     
+    let result: DndApiItem[] = [];
     // Return results array if it exists
     if (data.results && Array.isArray(data.results)) {
-      return data.results;
-    }
-    
-    // If it's a single item (has index/name properties), wrap it in an array
-    if (data['index'] && data['name']) {
+      result = data.results;
+    } else if (data['index'] && data['name']) {
       console.log(`Returning single item as array for ${path}`);
-      return [data as unknown as DndApiItem];
+      result = [data as unknown as DndApiItem];
+    } else {
+      console.log(`No items or results found for ${path}`);
+      result = [];
     }
-    
-    console.log(`No items or results found for ${path}`);
-    return [];
+
+    this._contentCache[cacheKey] = result;
+    return result;
   }
 
   async getContentByPathWithMetadata(path: string): Promise<{ data: any[]; isTerminal: boolean }> {
+    const cacheKey = path + ':meta';
+    if (this._contentCache[cacheKey]) {
+      const cached = this._contentCache[cacheKey];
+      // cached items indicate whether terminal or not by length and shape
+      const isTerminal = cached.length === 1 && (cached[0].index && cached[0].name);
+      return { data: cached, isTerminal };
+    }
+
     const fullUrl = `${this.apiRoot}${path}`;
     const response = await fetch(fullUrl);
 
@@ -102,22 +125,33 @@ export class DndApiService {
     const data = (await response.json()) as DndApiContentResponse;
     console.log(`API Response for ${path}:`, data);
     
-    // If it has a results array, it's a collection (not terminal)
+    let result: any[] = [];
+    let isTerminal = false;
     if (data.results && Array.isArray(data.results)) {
-      return { data: data.results, isTerminal: false };
-    }
-    
-    // If it's a single item (has index/name), it's terminal
-    if (data['index'] && data['name']) {
+      result = data.results;
+      isTerminal = false;
+    } else if (data['index'] && data['name']) {
       console.log(`Terminal item detected for ${path}`);
-      return { data: [data as unknown as DndApiItem], isTerminal: true };
+      result = [data as unknown as DndApiItem];
+      isTerminal = true;
+    } else {
+      console.log(`No items or results found for ${path}`);
+      result = [];
+      isTerminal = false;
     }
-    
-    console.log(`No items or results found for ${path}`);
-    return { data: [], isTerminal: false };
+
+    this._contentCache[cacheKey] = result;
+    // also keep non-meta cache for direct content calls
+    this._contentCache[path] = result;
+    return { data: result, isTerminal };
   }
 
   async getItemDetail(path: string): Promise<DndApiItem> {
+    const cacheKey = path;
+    if (this._contentCache[cacheKey] && this._contentCache[cacheKey].length > 0) {
+      return this._contentCache[cacheKey][0];
+    }
+
     const fullUrl = `${this.apiRoot}${path}`;
     const response = await fetch(fullUrl);
 
@@ -126,6 +160,17 @@ export class DndApiService {
     }
 
     const data = (await response.json()) as DndApiItem;
+    // cache as single-item array
+    this._contentCache[cacheKey] = [data];
     return data;
+  }
+
+  // Prefetch categories for the session
+  async prefetchCategories(): Promise<void> {
+    try {
+      await this.getCategories();
+    } catch (e) {
+      // ignore prefetch errors
+    }
   }
 }
