@@ -11,7 +11,6 @@ import {
   setPersistence,
   signInWithEmailAndPassword,
   signInWithPopup,
-  signInAnonymously,
   signOut,
   updateProfile,
   type Auth,
@@ -31,14 +30,17 @@ type RememberedAuthState = {
 })
 export class AuthService {
   private readonly storageKey = 'dnd-api.auth.remembered';
+  private readonly guestModeKey = 'dnd-api.auth.guest-mode';
   private readonly firebaseApp: FirebaseApp;
   private readonly auth: Auth;
   private readonly googleProvider = new GoogleAuthProvider();
   readonly currentUser = signal<User | null>(null);
+  readonly guestMode = signal(false);
 
   constructor() {
     this.firebaseApp = getApps().length ? getApp() : initializeApp(environment.firebase);
     this.auth = getAuth(this.firebaseApp);
+    this.guestMode.set(localStorage.getItem(this.guestModeKey) === 'true');
 
     onAuthStateChanged(this.auth, (user) => {
       this.currentUser.set(user);
@@ -82,6 +84,17 @@ export class AuthService {
     localStorage.setItem(this.storageKey, JSON.stringify({ email, rememberMe }));
   }
 
+  private setGuestMode(enabled: boolean): void {
+    this.guestMode.set(enabled);
+
+    if (enabled) {
+      localStorage.setItem(this.guestModeKey, 'true');
+      return;
+    }
+
+    localStorage.removeItem(this.guestModeKey);
+  }
+
   getRememberedEmail(): string {
     return this.readRememberedState()?.email ?? '';
   }
@@ -94,6 +107,14 @@ export class AuthService {
     return !!this.currentUser();
   }
 
+  isGuestMode(): boolean {
+    return this.guestMode();
+  }
+
+  canAccessPrivateAreas(): boolean {
+    return !!this.currentUser() && !this.guestMode();
+  }
+
   getCurrentUser(): User | null {
     return this.currentUser();
   }
@@ -101,6 +122,7 @@ export class AuthService {
   async login(email: string, password: string, rememberMe: boolean): Promise<UserCredential> {
     this.ensureFirebaseConfigured();
     await this.setPersistenceMode(rememberMe);
+    this.setGuestMode(false);
 
     const credential = await signInWithEmailAndPassword(this.auth, email, password);
     this.saveRememberedState(email, rememberMe);
@@ -110,6 +132,7 @@ export class AuthService {
   async register(email: string, username: string, password: string, rememberMe: boolean): Promise<UserCredential> {
     this.ensureFirebaseConfigured();
     await this.setPersistenceMode(rememberMe);
+    this.setGuestMode(false);
 
     const credential = await createUserWithEmailAndPassword(this.auth, email, password);
     await updateProfile(credential.user, { displayName: username });
@@ -122,17 +145,17 @@ export class AuthService {
   async loginWithGoogle(rememberMe: boolean): Promise<UserCredential> {
     this.ensureFirebaseConfigured();
     await this.setPersistenceMode(rememberMe);
+    this.setGuestMode(false);
 
     const credential = await signInWithPopup(this.auth, this.googleProvider);
     this.saveRememberedState(credential.user.email ?? '', rememberMe);
     return credential;
   }
 
-  async loginAsGuest(): Promise<UserCredential> {
-    this.ensureFirebaseConfigured();
-    await this.setPersistenceMode(true);
-    const credential = await signInAnonymously(this.auth);
-    return credential;
+  async loginAsGuest(): Promise<void> {
+    this.setGuestMode(true);
+    await signOut(this.auth);
+    this.currentUser.set(null);
   }
 
   async forgotPassword(email: string): Promise<void> {
@@ -141,6 +164,7 @@ export class AuthService {
   }
 
   async logout(): Promise<void> {
+    this.setGuestMode(false);
     await signOut(this.auth);
     this.currentUser.set(null);
   }

@@ -69,4 +69,19 @@ export class CollectionComponent {
     const parts = path.replace(/^\//, '').split('/').filter(Boolean);
     return ['/compendium', ...parts];
   }
+
+  async removeItem(itemId: string): Promise<void> {
+    const user = this.authService.getCurrentUser();
+    if (!user) {
+      this.collectionError = 'You must be signed in to remove items.';
+      return;
+    }
+
+    try {
+      await this.collectionService.removeFromCollection(user.uid, itemId);
+    } catch (err) {
+      console.error('[CollectionComponent] removeItem failed', err);
+      this.collectionError = 'Failed to remove item from collection.';
+    }
+  }
 }

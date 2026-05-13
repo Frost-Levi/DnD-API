@@ -12,7 +12,7 @@ import { AuthService } from './services/auth.service';
 })
 export class App {
   protected readonly title = signal('dnd-api');
-  readonly isAuthenticated = computed(() => !!this.authService.currentUser());
+  readonly isAuthenticated = computed(() => this.authService.canAccessPrivateAreas() || this.authService.isGuestMode());
 
   constructor(private authService: AuthService) {}
 }

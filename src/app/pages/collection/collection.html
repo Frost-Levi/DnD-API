@@ -15,7 +15,9 @@
           @for (item of collectionItems(); track item.id) {
             <article class="collection-item">
               <a [routerLink]="getCompendiumRoute(item.path)">{{ item.title }}</a>
-              <div class="meta">Saved</div>
+              <div class="meta">
+                <button class="btn-delete" (click)="removeItem(item.id)">Delete</button>
+              </div>
             </article>
           }
         </div>

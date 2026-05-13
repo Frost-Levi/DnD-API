@@ -13,24 +13,28 @@
       >
         Compendium
       </button>
-      <button 
-        class="nav-link"
-        (click)="onNavigate('collection')"
-      >
-        Collection
-      </button>
-      <button 
-        class="nav-link"
-        (click)="onNavigate('session-planner')"
-      >
-        Session Planner
-      </button>
+      @if (!isGuestMode()) {
+        <button 
+          class="nav-link"
+          (click)="onNavigate('collection')"
+        >
+          Collection
+        </button>
+        <button 
+          class="nav-link"
+          (click)="onNavigate('session-planner')"
+        >
+          Session Planner
+        </button>
+      }
     </div>
 
     <!-- User Section -->
     <div class="navbar-user">
       <span class="user-name">{{ currentUserLabel }}</span>
-      <button class="btn-profile" (click)="onUserProfile()">{{ currentUserLabel.slice(0, 1) }}</button>
+      @if (!isGuestMode()) {
+        <button class="btn-profile" (click)="onUserProfile()">{{ currentUserLabel.slice(0, 1) }}</button>
+      }
       <button class="btn-logout" (click)="onLogout()">
         Logout
       </button>

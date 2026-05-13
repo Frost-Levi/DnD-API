@@ -393,9 +393,70 @@ export class SessionPlannerService {
   async loadSessions(uid: string): Promise<void> {
     try {
       console.log('[SessionPlannerService] loadSessions called for uid:', uid);
+
+      // First try cache read to populate UI quickly
+      try {
+        const db = this.getFirestoreInstance();
+        const sessionsRef = collection(db, 'users', uid, 'sessions');
+        const q = query(sessionsRef);
+        console.log('[SessionPlannerService] Attempting cache read for sessions for', uid);
+        const cacheSnap = await getDocsFromCache(q);
+        if (cacheSnap && cacheSnap.docs.length > 0) {
+          console.log('[SessionPlannerService] Cache snapshot returned', cacheSnap.docs.length, 'docs');
+          const cacheSessions = cacheSnap.docs.map(d => {
+            const data = d.data();
+            const session: SessionItem = {
+              id: d.id,
+              name: data['name'] || '',
+              date: data['date'] instanceof Timestamp ? data['date'] : Timestamp.now(),
+              notes: data['notes'] || '',
+              links: (data['links'] || []).map((l: any) => ({
+                id: l.id || '',
+                title: l.title || '',
+                path: l.path || '',
+                addedAt: l.addedAt instanceof Timestamp ? l.addedAt : Timestamp.now(),
+                notes: l.notes || ''
+              })),
+              encounters: (data['encounters'] || []).map((e: any) => ({
+                id: e.id || '',
+                name: e.name || '',
+                notes: e.notes || '',
+                createdAt: e.createdAt instanceof Timestamp ? e.createdAt : Timestamp.now()
+              })),
+              npcs: (data['npcs'] || []).map((n: any) => ({
+                id: n.id || '',
+                name: n.name || '',
+                description: n.description || '',
+                notes: n.notes || '',
+                createdAt: n.createdAt instanceof Timestamp ? n.createdAt : Timestamp.now()
+              })),
+              quests: (data['quests'] || []).map((q2: any) => ({
+                id: q2.id || '',
+                title: q2.title || '',
+                description: q2.description || '',
+                status: q2.status || 'active',
+                createdAt: q2.createdAt instanceof Timestamp ? q2.createdAt : Timestamp.now()
+              })),
+              checklist: (data['checklist'] || []).map((c: any) => ({
+                id: c.id || '',
+                text: c.text || '',
+                completed: c.completed || false,
+                createdAt: c.createdAt instanceof Timestamp ? c.createdAt : Timestamp.now()
+              }))
+            };
+            return session;
+          });
+          const hydratedCache = this.hydratePendingState(uid, cacheSessions);
+          this.sessions.set(hydratedCache);
+          console.log('[SessionPlannerService] Populated sessions from cache with', hydratedCache.length, 'items');
+        }
+      } catch (cacheErr) {
+        console.debug('[SessionPlannerService] Cache read failed or empty', String(cacheErr));
+      }
+
       const snap = await this.readSessionsSnapshot(uid);
       console.log('[SessionPlannerService] readSessionsSnapshot returned', snap.docs.length, 'docs');
-      
+
       const sessions = snap.docs.map(d => {
         const data = d.data();
         // Ensure Timestamps are properly preserved

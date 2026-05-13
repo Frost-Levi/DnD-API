@@ -29,6 +29,10 @@ export class TopNavbarComponent {
     this.router.navigate([`/${page}`]);
   }
 
+  isGuestMode(): boolean {
+    return this.authService.isGuestMode();
+  }
+
   async onLogout(): Promise<void> {
     await this.authService.logout();
     this.router.navigate(['/login']);

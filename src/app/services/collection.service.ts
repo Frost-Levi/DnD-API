@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { collection, doc, persistentLocalCache, initializeFirestore, getDocs, getFirestore, query, serverTimestamp, setDoc } from 'firebase/firestore';
+import { collection, doc, persistentLocalCache, initializeFirestore, getDocs, getDocsFromCache, getFirestore, query, serverTimestamp, setDoc, deleteDoc } from 'firebase/firestore';
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { environment } from '../../environments/environment';
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
@@ -79,11 +79,57 @@ export class CollectionService {
     }
   }
 
+  async removeFromCollection(uid: string, itemId: string): Promise<void> {
+    const db = this.getFirestoreInstance();
+    const colRef = collection(db, 'users', uid, 'collection');
+    const docRef = doc(colRef, itemId);
+
+    // Optimistic remove from UI
+    if (uid === this._currentUserId) {
+      const before = this.collectionItems();
+      const updated = before.filter(i => i.id !== itemId);
+      this.collectionItems.set(updated);
+    }
+
+    try {
+      await deleteDoc(docRef);
+      console.log('[CollectionService] Deleted collection item', itemId);
+    } catch (err: any) {
+      console.error('[CollectionService] removeFromCollection failed:', err);
+      // On failure, re-fetch collection to restore UI
+      try {
+        if (uid === this._currentUserId) {
+          await this.getUserCollection(uid);
+        }
+      } catch (e) {
+        console.warn('[CollectionService] Failed to refresh collection after delete failure', e);
+      }
+    }
+  }
+
   async getUserCollection(uid: string): Promise<any[]> {
     const db = this.getFirestoreInstance();
     const colRef = collection(db, 'users', uid, 'collection');
+    // Cache-first: try to return cached results immediately, then refresh from server
     try {
-      console.log('[CollectionService] Fetching collection for', uid);
+      console.log('[CollectionService] Attempting cache read for collection for', uid);
+      const cacheSnap = await getDocsFromCache(query(colRef));
+      const cacheItems = cacheSnap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
+      cacheItems.sort((left, right) => {
+        const leftCreated = left.createdAt?.toMillis?.() ?? 0;
+        const rightCreated = right.createdAt?.toMillis?.() ?? 0;
+        return rightCreated - leftCreated;
+      });
+      if (uid === this._currentUserId) {
+        this.collectionItems.set(cacheItems);
+        console.log('[CollectionService] Hydrated collectionItems from cache with', cacheItems.length, 'items');
+      }
+    } catch (cacheErr) {
+      console.debug('[CollectionService] No cache available or cache read failed', String(cacheErr));
+    }
+
+    try {
+      console.log('[CollectionService] Fetching collection from server for', uid);
       const snap = await getDocs(query(colRef));
       const items = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
       console.log('[CollectionService] Fetched items count', items.length, 'items:', items);
@@ -99,10 +145,17 @@ export class CollectionService {
         this.collectionItems.set(items);
         console.log('[CollectionService] Updated collectionItems signal with', items.length, 'items');
       }
+      if (uid === this._currentUserId) {
+        this.collectionItems.set(items);
+        console.log('[CollectionService] Updated collectionItems signal with', items.length, 'items');
+      }
       return items;
     } catch (err) {
       console.error('[CollectionService] getUserCollection failed', err);
-      throw err;
+      // If server read fails, return whatever is currently in the signal (may be cache)
+      const fallback = this.collectionItems();
+      console.warn('[CollectionService] Returning cached/fallback collection with', fallback.length, 'items');
+      return fallback;
     }
   }
 
