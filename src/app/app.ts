@@ -1,4 +1,4 @@
-import { Component, signal, effect } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TopNavbarComponent } from './components/top-navbar/top-navbar';
@@ -12,11 +12,7 @@ import { AuthService } from './services/auth.service';
 })
 export class App {
   protected readonly title = signal('dnd-api');
-  isAuthenticated = false;
+  readonly isAuthenticated = computed(() => !!this.authService.currentUser());
 
-  constructor(private authService: AuthService) {
-    effect(() => {
-      this.isAuthenticated = !!this.authService.currentUser();
-    });
-  }
+  constructor(private authService: AuthService) {}
 }

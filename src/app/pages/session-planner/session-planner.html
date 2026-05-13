@@ -8,82 +8,507 @@
     </button>
   </div>
 
+  <!-- Create Session Modal -->
+  @if (showCreateModal()) {
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>Create New Session</h2>
+        <input 
+          type="text" 
+          [ngModel]="newSessionName()"
+          (ngModelChange)="newSessionName.set($event)"
+          placeholder="Session name (e.g., Campaign Arc 1)"
+          class="modal-input"
+          (keyup.enter)="submitCreateSession()"
+        />
+        <div class="modal-actions">
+          <button 
+            class="btn-cancel" 
+            (click)="cancelCreateSession()"
+            [disabled]="creatingSession()"
+          >
+            Cancel
+          </button>
+          <button 
+            class="btn-submit" 
+            (click)="submitCreateSession()"
+            [disabled]="!newSessionName().trim() || creatingSession()"
+          >
+            {{ creatingSession() ? 'Creating...' : 'Create' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Add Link Modal -->
+  @if (showLinkModal()) {
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>Add Link to Session</h2>
+        <input 
+          type="text" 
+          [ngModel]="linkTitle()"
+          (ngModelChange)="linkTitle.set($event)"
+          placeholder="Link title (e.g., Goblin Cave)"
+          class="modal-input"
+        />
+        <input 
+          type="text" 
+          [ngModel]="linkPath()"
+          (ngModelChange)="linkPath.set($event)"
+          placeholder="Path or URL (e.g., /monster/goblin)"
+          class="modal-input"
+        />
+        <textarea 
+          [ngModel]="linkNotes()"
+          (ngModelChange)="linkNotes.set($event)"
+          placeholder="Optional notes..."
+          class="modal-textarea"
+          rows="3"
+        ></textarea>
+        <div class="modal-actions">
+          <button 
+            class="btn-cancel" 
+            (click)="cancelAddLink()"
+            [disabled]="addingLink()"
+          >
+            Cancel
+          </button>
+          <button 
+            class="btn-submit" 
+            (click)="submitAddLink()"
+            [disabled]="!linkTitle().trim() || !linkPath().trim() || addingLink()"
+          >
+            {{ addingLink() ? 'Adding...' : 'Add Link' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Add Encounter Modal -->
+  @if (showEncounterModal()) {
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>Add Encounter Notes</h2>
+        <input 
+          type="text" 
+          [ngModel]="encounterName()"
+          (ngModelChange)="encounterName.set($event)"
+          placeholder="Encounter name (e.g., Goblin Ambush)"
+          class="modal-input"
+        />
+        <textarea 
+          [ngModel]="encounterNotes()"
+          (ngModelChange)="encounterNotes.set($event)"
+          placeholder="Encounter notes (enemies, tactics, rewards, etc.)..."
+          class="modal-textarea"
+          rows="5"
+        ></textarea>
+        <div class="modal-actions">
+          <button 
+            class="btn-cancel" 
+            (click)="cancelAddEncounter()"
+            [disabled]="addingEncounter()"
+          >
+            Cancel
+          </button>
+          <button 
+            class="btn-submit" 
+            (click)="submitAddEncounter()"
+            [disabled]="!encounterName().trim() || addingEncounter()"
+          >
+            {{ addingEncounter() ? 'Adding...' : 'Add Encounter' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Add Initiative Combatant Modal -->
+  @if (showInitiativeModal()) {
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>Add Combatant to Initiative</h2>
+        <input 
+          type="text" 
+          [ngModel]="combatantName()"
+          (ngModelChange)="combatantName.set($event)"
+          placeholder="Combatant name"
+          class="modal-input"
+        />
+        <input 
+          type="number" 
+          [ngModel]="combatantInitiative()"
+          (ngModelChange)="combatantInitiative.set($event)"
+          placeholder="Initiative roll"
+          class="modal-input"
+        />
+        <input 
+          type="number" 
+          [ngModel]="combatantAC()"
+          (ngModelChange)="combatantAC.set($event)"
+          placeholder="Armor Class (optional)"
+          class="modal-input"
+        />
+        <input 
+          type="number" 
+          [ngModel]="combatantHP()"
+          (ngModelChange)="combatantHP.set($event)"
+          placeholder="Hit Points (optional)"
+          class="modal-input"
+        />
+        <textarea 
+          [ngModel]="combatantNotes()"
+          (ngModelChange)="combatantNotes.set($event)"
+          placeholder="Notes (optional)..."
+          class="modal-textarea"
+          rows="3"
+        ></textarea>
+        <label class="checkbox-label">
+          <input type="checkbox" [ngModel]="combatantIsPlayer()" (ngModelChange)="combatantIsPlayer.set($event)" />
+          Is Player Character
+        </label>
+        <div class="modal-actions">
+          <button 
+            class="btn-cancel" 
+            (click)="cancelAddCombatant()"
+            [disabled]="addingCombatant()"
+          >
+            Cancel
+          </button>
+          <button 
+            class="btn-submit" 
+            (click)="submitAddCombatant()"
+            [disabled]="!combatantName().trim() || !combatantInitiative() || addingCombatant()"
+          >
+            {{ addingCombatant() ? 'Adding...' : 'Add Combatant' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Add NPC Modal -->
+  @if (showNPCModal()) {
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>Add NPC</h2>
+        <input 
+          type="text" 
+          [ngModel]="npcName()"
+          (ngModelChange)="npcName.set($event)"
+          placeholder="NPC name"
+          class="modal-input"
+        />
+        <textarea 
+          [ngModel]="npcDescription()"
+          (ngModelChange)="npcDescription.set($event)"
+          placeholder="Description (appearance, role, etc.)..."
+          class="modal-textarea"
+          rows="3"
+        ></textarea>
+        <textarea 
+          [ngModel]="npcNotes()"
+          (ngModelChange)="npcNotes.set($event)"
+          placeholder="Notes (motivations, secrets, etc.)..."
+          class="modal-textarea"
+          rows="3"
+        ></textarea>
+        <div class="modal-actions">
+          <button 
+            class="btn-cancel" 
+            (click)="cancelAddNPC()"
+            [disabled]="addingNPC()"
+          >
+            Cancel
+          </button>
+          <button 
+            class="btn-submit" 
+            (click)="submitAddNPC()"
+            [disabled]="!npcName().trim() || addingNPC()"
+          >
+            {{ addingNPC() ? 'Adding...' : 'Add NPC' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Add Quest Modal -->
+  @if (showQuestModal()) {
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>Add Quest</h2>
+        <input 
+          type="text" 
+          [ngModel]="questTitle()"
+          (ngModelChange)="questTitle.set($event)"
+          placeholder="Quest title"
+          class="modal-input"
+        />
+        <textarea 
+          [ngModel]="questDescription()"
+          (ngModelChange)="questDescription.set($event)"
+          placeholder="Quest description, objectives, rewards..."
+          class="modal-textarea"
+          rows="5"
+        ></textarea>
+        <div class="modal-actions">
+          <button 
+            class="btn-cancel" 
+            (click)="cancelAddQuest()"
+            [disabled]="addingQuest()"
+          >
+            Cancel
+          </button>
+          <button 
+            class="btn-submit" 
+            (click)="submitAddQuest()"
+            [disabled]="!questTitle().trim() || addingQuest()"
+          >
+            {{ addingQuest() ? 'Adding...' : 'Add Quest' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Add Checklist Item Modal -->
+  @if (showChecklistModal()) {
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>Add Checklist Item</h2>
+        <textarea 
+          [ngModel]="checklistText()"
+          (ngModelChange)="checklistText.set($event)"
+          placeholder="Checklist item (e.g., Prepare monster stat blocks)..."
+          class="modal-textarea"
+          rows="3"
+          (keyup.enter)="submitAddChecklistItem()"
+        ></textarea>
+        <div class="modal-actions">
+          <button 
+            class="btn-cancel" 
+            (click)="cancelAddChecklistItem()"
+            [disabled]="addingChecklistItem()"
+          >
+            Cancel
+          </button>
+          <button 
+            class="btn-submit" 
+            (click)="submitAddChecklistItem()"
+            [disabled]="!checklistText().trim() || addingChecklistItem()"
+          >
+            {{ addingChecklistItem() ? 'Adding...' : 'Add Item' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
   <div class="sessions-layout">
     <!-- Sessions List -->
     <div class="sessions-list">
-      <h2>Sessions</h2>
-      @if (sessions.length === 0) {
+      <h2>My Sessions</h2>
+      @if (sessions().length === 0) {
         <div class="empty-state">
           <p>No sessions yet. Create one to get started!</p>
         </div>
       }
-      @for (session of sessions; track session.id) {
-        <div class="session-item">
-          <!-- TODO: Add session items -->
+      @for (session of sessions(); track session.id) {
+        <div 
+          class="session-item"
+          [class.active]="currentSession()?.id === session.id"
+          (click)="onSelectSession(session)"
+        >
+          <div class="session-header">
+            <h3>{{ session.name }}</h3>
+            <button 
+              class="btn-delete"
+              (click)="onDeleteSession(session.id); $event.stopPropagation()"
+              title="Delete session"
+            >
+              ✕
+            </button>
+          </div>
+          <p class="session-meta">
+            {{ session.date ? (session.date.toDate() | date:'short') : 'No date' }}
+          </p>
         </div>
       }
     </div>
 
     <!-- Session Details -->
     <div class="session-details">
-      @if (!currentSession) {
+      @if (!currentSession()) {
         <div class="no-session-selected">
           <p>Select a session or create a new one to get started</p>
         </div>
       }
 
-      @if (currentSession) {
+      @if (currentSession()) {
         <div class="session-content">
-          <h2>{{ currentSession.name }}</h2>
+          <h2>{{ currentSession()!.name }}</h2>
 
-        <!-- Saved Links Section -->
-        <div class="section saved-links">
-          <h3>Saved Links</h3>
-          <!-- TODO: Display saved links with edit/remove buttons -->
-          <button (click)="onSaveLink(currentSession.id)">+ Add Link</button>
-          <div class="links-placeholder">Links coming soon...</div>
-        </div>
+          <!-- Saved Links Section -->
+          <div class="section saved-links">
+            <h3>Saved Links</h3>
+            @if ((currentSession()!.links.length || 0) > 0) {
+              @for (link of currentSession()!.links; track link.id) {
+                <div class="link-item">
+                  <div class="link-info">
+                    <p class="link-title">{{ link.title }}</p>
+                    @if (link.notes) {
+                      <p class="link-notes">{{ link.notes }}</p>
+                    }
+                  </div>
+                  <button class="btn-remove" (click)="sessionPlannerService.deleteLink(currentSession()!.id, link.id)">Remove</button>
+                </div>
+              }
+            }
+            @if ((currentSession()!.links.length || 0) === 0) {
+              <p class="placeholder">No links added yet</p>
+            }
+            <button (click)="onSaveLink(currentSession()!.id)" class="btn-add">+ Add Link</button>
+          </div>
 
-        <!-- Encounter Notes Section -->
-        <div class="section encounter-notes">
-          <h3>Encounter Notes</h3>
-          <!-- TODO: Display encounter notes -->
-          <button (click)="onAddEncounter(currentSession.id)">+ Add Encounter</button>
-          <div class="notes-placeholder">Encounters coming soon...</div>
-        </div>
+          <!-- Encounter Notes Section -->
+          <div class="section encounter-notes">
+            <h3>Encounter Notes</h3>
+            @if ((currentSession()!.encounters.length || 0) > 0) {
+              @for (encounter of currentSession()!.encounters; track encounter.id) {
+                <div class="encounter-item">
+                  <div class="encounter-info">
+                    <p class="encounter-name">{{ encounter.name }}</p>
+                    @if (encounter.notes) {
+                      <p class="encounter-notes">{{ encounter.notes }}</p>
+                    }
+                  </div>
+                  <button class="btn-remove" (click)="sessionPlannerService.deleteEncounter(currentSession()!.id, encounter.id)">Delete</button>
+                </div>
+              }
+            }
+            @if ((currentSession()!.encounters.length || 0) === 0) {
+              <p class="placeholder">No encounters added yet</p>
+            }
+            <button (click)="onAddEncounter(currentSession()!.id)" class="btn-add">+ Add Encounter</button>
+          </div>
 
-        <!-- Initiative Tracker Section -->
-        <div class="section initiative-tracker">
-          <h3>Initiative Tracker</h3>
-          <!-- TODO: Display initiative tracker -->
-          <button (click)="onInitiativeTracker(currentSession.id)">Open Tracker</button>
-          <div class="tracker-placeholder">Initiative coming soon...</div>
-        </div>
+          <!-- Initiative Tracker Section -->
+          <div class="section initiative-tracker">
+            <h3>Initiative Tracker</h3>
+            @if ((getInitiativeOrder().length || 0) > 0) {
+              <div class="initiative-list">
+                @for (combatant of getInitiativeOrder(); track combatant.id) {
+                  <div class="initiative-item" [class.player]="combatant.isPlayer">
+                    <div class="initiative-header">
+                      <span class="initiative-roll">{{ combatant.initiativeRoll }}</span>
+                      <span class="combatant-name">{{ combatant.name }}</span>
+                      @if (combatant.armorClass) {
+                        <span class="ac">AC {{ combatant.armorClass }}</span>
+                      }
+                      @if (combatant.hitPoints) {
+                        <span class="hp">HP {{ combatant.hitPoints }}</span>
+                      }
+                    </div>
+                    @if (combatant.notes) {
+                      <p class="initiative-notes">{{ combatant.notes }}</p>
+                    }
+                    <button class="btn-remove-small" (click)="removeFromInitiative(combatant.id)">Remove</button>
+                  </div>
+                }
+              </div>
+            }
+            @if ((getInitiativeOrder().length || 0) === 0) {
+              <p class="placeholder">No combatants added yet</p>
+            }
+            <button (click)="onInitiativeTracker(currentSession()!.id)" class="btn-add">+ Add Combatant</button>
+          </div>
 
-        <!-- NPC List Section -->
-        <div class="section npc-list">
-          <h3>NPC List</h3>
-          <!-- TODO: Display NPCs -->
-          <button (click)="onAddNPC(currentSession.id)">+ Add NPC</button>
-          <div class="npc-placeholder">NPCs coming soon...</div>
-        </div>
+          <!-- NPC List Section -->
+          <div class="section npc-list">
+            <h3>NPC List</h3>
+            @if ((currentSession()!.npcs.length || 0) > 0) {
+              @for (npc of currentSession()!.npcs; track npc.id) {
+                <div class="npc-item">
+                  <div class="npc-header">
+                    <h4>{{ npc.name }}</h4>
+                    <button class="btn-remove" (click)="sessionPlannerService.deleteNPC(currentSession()!.id, npc.id)">Delete</button>
+                  </div>
+                  @if (npc.description) {
+                    <p class="npc-description">{{ npc.description }}</p>
+                  }
+                  @if (npc.notes) {
+                    <p class="npc-notes">{{ npc.notes }}</p>
+                  }
+                </div>
+              }
+            }
+            @if ((currentSession()!.npcs.length || 0) === 0) {
+              <p class="placeholder">No NPCs added yet</p>
+            }
+            <button (click)="onAddNPC(currentSession()!.id)" class="btn-add">+ Add NPC</button>
+          </div>
 
-        <!-- Quest List Section -->
-        <div class="section quest-list">
-          <h3>Quest List</h3>
-          <!-- TODO: Display quests -->
-          <button (click)="onAddQuest(currentSession.id)">+ Add Quest</button>
-          <div class="quests-placeholder">Quests coming soon...</div>
-        </div>
+          <!-- Quest List Section -->
+          <div class="section quest-list">
+            <h3>Quest List</h3>
+            @if ((currentSession()!.quests.length || 0) > 0) {
+              @for (quest of currentSession()!.quests; track quest.id) {
+                <div class="quest-item" [class.completed]="quest.status === 'completed'" [class.abandoned]="quest.status === 'abandoned'">
+                  <div class="quest-header">
+                    <h4>{{ quest.title }}</h4>
+                    <select 
+                      [ngModel]="quest.status" 
+                      (change)="updateQuestStatus(quest.id, $any($event.target).value)"
+                      class="quest-status-select"
+                    >
+                      <option value="active">Active</option>
+                      <option value="completed">Completed</option>
+                      <option value="abandoned">Abandoned</option>
+                    </select>
+                    <button class="btn-remove" (click)="sessionPlannerService.deleteQuest(currentSession()!.id, quest.id)">Delete</button>
+                  </div>
+                  @if (quest.description) {
+                    <p class="quest-description">{{ quest.description }}</p>
+                  }
+                </div>
+              }
+            }
+            @if ((currentSession()!.quests.length || 0) === 0) {
+              <p class="placeholder">No quests added yet</p>
+            }
+            <button (click)="onAddQuest(currentSession()!.id)" class="btn-add">+ Add Quest</button>
+          </div>
 
-        <!-- Session Checklist Section -->
-        <div class="section session-checklist">
-          <h3>Session Checklist</h3>
-          <!-- TODO: Display checklist items -->
-          <button (click)="onSessionChecklist(currentSession.id)">View Checklist</button>
-          <div class="checklist-placeholder">Checklist coming soon...</div>
+          <!-- Session Checklist Section -->
+          <div class="section session-checklist">
+            <h3>Session Checklist</h3>
+            @if ((currentSession()!.checklist.length || 0) > 0) {
+              <div class="checklist-items">
+                @for (item of currentSession()!.checklist; track item.id) {
+                  <div class="checklist-item" [class.completed]="item.completed">
+                    <input 
+                      type="checkbox" 
+                      [checked]="item.completed" 
+                      (change)="toggleChecklistItem(item.id)"
+                      class="checklist-checkbox"
+                    />
+                    <span class="checklist-text">{{ item.text }}</span>
+                    <button class="btn-remove-small" (click)="sessionPlannerService.deleteChecklistItem(currentSession()!.id, item.id)">✕</button>
+                  </div>
+                }
+              </div>
+            }
+            @if ((currentSession()!.checklist.length || 0) === 0) {
+              <p class="placeholder">No checklist items yet</p>
+            }
+            <button (click)="onSessionChecklist(currentSession()!.id)" class="btn-add">+ Add Item</button>
+          </div>
         </div>
-      </div>
-    }
+      }
+    </div>
   </div>
 </div>

@@ -28,6 +28,128 @@
   }
 }
 
+// Modal Styling
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+
+  .modal {
+    background: white;
+    border-radius: 8px;
+    padding: 2rem;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+
+    h2 {
+      margin-bottom: 1.5rem;
+      color: #333;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+      box-sizing: border-box;
+
+      &:focus {
+        outline: none;
+        border-color: #992E2E;
+        box-shadow: 0 0 0 3px rgba(153, 46, 46, 0.1);
+      }
+    }
+
+    .modal-textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+      box-sizing: border-box;
+      font-family: inherit;
+      resize: vertical;
+
+      &:focus {
+        outline: none;
+        border-color: #992E2E;
+        box-shadow: 0 0 0 3px rgba(153, 46, 46, 0.1);
+      }
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      color: #333;
+      cursor: pointer;
+      font-size: 0.95rem;
+
+      input[type="checkbox"] {
+        cursor: pointer;
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+
+      button {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.95rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+
+        &.btn-cancel {
+          background: #f0f0f0;
+          color: #333;
+
+          &:hover:not(:disabled) {
+            background: #e0e0e0;
+          }
+
+          &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+          }
+        }
+
+        &.btn-submit {
+          background: #992E2E;
+          color: white;
+
+          &:hover:not(:disabled) {
+            background: #7a2222;
+          }
+
+          &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+          }
+        }
+      }
+    }
+  }
+}
+
 .sessions-layout {
   display: grid;
   grid-template-columns: 250px 1fr;
@@ -38,6 +160,8 @@
   background: #f5f5f5;
   border-radius: 8px;
   padding: 1.5rem;
+  max-height: 80vh;
+  overflow-y: auto;
 
   h2 {
     font-size: 1.2rem;
@@ -46,89 +170,449 @@
   }
 
   .empty-state {
-    color: #666;
+    color: #999;
     text-align: center;
-    padding: 2rem 0;
+    padding: 2rem 1rem;
+    font-size: 0.95rem;
   }
 
   .session-item {
-    padding: 1rem;
     background: white;
-    border-radius: 4px;
-    margin-bottom: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    border-radius: 6px;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+    border-left: 4px solid #ddd;
 
     &:hover {
-      background: #efefef;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      background: #f9f9f9;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    &.active {
+      background: #e8e8e8;
+      border-left-color: #992E2E;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .session-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+
+      h3 {
+        margin: 0;
+        font-size: 1rem;
+        color: #333;
+        word-break: break-word;
+        flex: 1;
+      }
+
+      .btn-delete {
+        background: none;
+        border: none;
+        color: #999;
+        cursor: pointer;
+        font-size: 1.2rem;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.2s ease;
+        flex-shrink: 0;
+        margin-left: 0.5rem;
+
+        &:hover {
+          color: #e74c3c;
+        }
+      }
+    }
+
+    .session-meta {
+      margin: 0.5rem 0 0 0;
+      font-size: 0.85rem;
+      color: #999;
     }
   }
 }
 
 .session-details {
-  background: white;
-  border: 1px solid #ddd;
+  background: #1e1e1e;
   border-radius: 8px;
   padding: 2rem;
-  min-height: 500px;
+  min-height: 60vh;
+  overflow-y: auto;
 
   .no-session-selected {
     display: flex;
-    justify-content: center;
     align-items: center;
-    height: 100%;
+    justify-content: center;
+    min-height: 400px;
     color: #999;
+    font-size: 1.1rem;
     text-align: center;
   }
 
-  h2 {
-    font-size: 1.5rem;
-    margin-bottom: 1.5rem;
-    color: #333;
+  .session-content {
+    h2 {
+      color: #ffffff;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid #333;
+    }
   }
 }
 
 .section {
-  margin-bottom: 2rem;
+  background: #2a2a2a;
+  border-radius: 6px;
   padding: 1.5rem;
-  background: #f9f9f9;
-  border-radius: 8px;
-  border-left: 4px solid #992E2E;
+  margin-bottom: 1.5rem;
+  border: 1px solid #333;
 
   h3 {
+    color: #ffffff;
     margin-top: 0;
-    color: #333;
     margin-bottom: 1rem;
+    font-size: 1.1rem;
   }
 
-  button {
-    padding: 0.5rem 1rem;
+  .placeholder {
+    color: #666;
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .link-item,
+  .encounter-item {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 4px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+
+    .link-info,
+    .link-title,
+    .encounter-name {
+      flex: 1;
+      color: #fff;
+    }
+
+    .link-title,
+    .encounter-name {
+      margin: 0;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .link-notes,
+    .encounter-notes {
+      margin: 0.25rem 0 0 0;
+      color: #aaa;
+      font-size: 0.9rem;
+    }
+
+    .btn-remove {
+      background: #e74c3c;
+      color: white;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      margin-left: 1rem;
+      transition: background 0.2s ease;
+
+      &:hover {
+        background: #c0392b;
+      }
+    }
+  }
+
+  .btn-add {
+    width: 100%;
+    padding: 0.75rem 1.5rem;
     background: #992E2E;
     color: white;
     border: none;
     border-radius: 4px;
+    font-size: 0.95rem;
+    font-weight: 600;
     cursor: pointer;
-    font-size: 0.9rem;
-    transition: background 0.3s ease;
+    transition: background 0.2s ease;
+    margin-top: 1rem;
 
     &:hover {
       background: #7a2222;
     }
   }
 
-  .links-placeholder,
-  .notes-placeholder,
-  .tracker-placeholder,
-  .npc-placeholder,
-  .quests-placeholder,
-  .checklist-placeholder {
-    margin-top: 1rem;
-    padding: 1rem;
-    background: white;
+  // Initiative Tracker Styles
+  .initiative-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .initiative-item {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-left: 4px solid #992E2E;
     border-radius: 4px;
-    color: #999;
-    text-align: center;
+    padding: 1rem;
+
+    &.player {
+      border-left-color: #4a90e2;
+    }
+
+    .initiative-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+
+      .initiative-roll {
+        background: #992E2E;
+        color: white;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+
+      .combatant-name {
+        color: white;
+        font-weight: 600;
+        flex: 1;
+      }
+
+      .ac,
+      .hp {
+        background: #333;
+        color: #aaa;
+        padding: 0.25rem 0.75rem;
+        border-radius: 3px;
+        font-size: 0.85rem;
+      }
+    }
+
+    .initiative-notes {
+      color: #aaa;
+      font-size: 0.9rem;
+      margin: 0.5rem 0 0.75rem 0;
+    }
+
+    .btn-remove-small {
+      background: #e74c3c;
+      color: white;
+      border: none;
+      padding: 0.3rem 0.6rem;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: background 0.2s ease;
+
+      &:hover {
+        background: #c0392b;
+      }
+    }
+  }
+
+  // NPC Styles
+  .npc-item {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 4px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+
+    .npc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+
+      h4 {
+        margin: 0;
+        color: white;
+        font-size: 1rem;
+        flex: 1;
+      }
+
+      .btn-remove {
+        background: #e74c3c;
+        color: white;
+        border: none;
+        padding: 0.4rem 0.8rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: background 0.2s ease;
+
+        &:hover {
+          background: #c0392b;
+        }
+      }
+    }
+
+    .npc-description {
+      color: #ddd;
+      margin: 0.5rem 0;
+      font-size: 0.95rem;
+    }
+
+    .npc-notes {
+      color: #aaa;
+      margin: 0.5rem 0 0 0;
+      font-size: 0.9rem;
+      font-style: italic;
+    }
+  }
+
+  // Quest Styles
+  .quest-item {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-left: 4px solid #f39c12;
+    border-radius: 4px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+
+    &.completed {
+      opacity: 0.6;
+      border-left-color: #27ae60;
+
+      h4 {
+        text-decoration: line-through;
+      }
+    }
+
+    &.abandoned {
+      opacity: 0.5;
+      border-left-color: #e74c3c;
+    }
+
+    .quest-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+
+      h4 {
+        margin: 0;
+        color: white;
+        flex: 1;
+      }
+
+      .quest-status-select {
+        background: #2a2a2a;
+        color: white;
+        border: 1px solid #444;
+        padding: 0.4rem;
+        border-radius: 3px;
+        font-size: 0.85rem;
+        cursor: pointer;
+
+        option {
+          background: #1e1e1e;
+          color: white;
+        }
+      }
+
+      .btn-remove {
+        background: #e74c3c;
+        color: white;
+        border: none;
+        padding: 0.4rem 0.8rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: background 0.2s ease;
+
+        &:hover {
+          background: #c0392b;
+        }
+      }
+    }
+
+    .quest-description {
+      color: #aaa;
+      margin: 0;
+      font-size: 0.9rem;
+    }
+  }
+
+  // Checklist Styles
+  .checklist-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    transition: all 0.2s ease;
+
+    &.completed {
+      opacity: 0.6;
+
+      .checklist-text {
+        text-decoration: line-through;
+        color: #888;
+      }
+    }
+
+    .checklist-checkbox {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checklist-text {
+      color: white;
+      flex: 1;
+      margin: 0;
+    }
+
+    .btn-remove-small {
+      background: #e74c3c;
+      color: white;
+      border: none;
+      padding: 0.3rem 0.6rem;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+
+      &:hover {
+        background: #c0392b;
+      }
+    }
   }
 }
 
@@ -138,7 +622,10 @@
   }
 
   .sessions-list {
-    max-height: 200px;
-    overflow-y: auto;
+    max-height: 300px;
+  }
+
+  .session-details {
+    min-height: auto;
   }
 }

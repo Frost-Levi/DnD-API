@@ -246,6 +246,47 @@
         }
       }
 
+      .btn-save {
+        display: block;
+        margin-top: 0.75rem;
+        padding: 0.65rem 1.2rem;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+
+        &:hover:not(:disabled) {
+          background: rgba(255, 255, 255, 0.18);
+          border-color: rgba(255, 255, 255, 0.35);
+          transform: translateY(-1px);
+        }
+
+        &:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
+        &.saving {
+          background: rgba(255, 200, 0, 0.3);
+          border-color: rgba(255, 200, 0, 0.5);
+        }
+
+        &.saved {
+          background: rgba(76, 175, 80, 0.3);
+          border-color: rgba(76, 175, 80, 0.5);
+        }
+      }
+
+      .save-error {
+        margin-top: 0.5rem;
+        font-size: 0.875rem;
+        color: #ffb3b3;
+      }
+
       .hero-meta {
         margin: 0;
         font-size: 1rem;

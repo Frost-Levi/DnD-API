@@ -114,7 +114,19 @@ export class LoginComponent {
   }
 
   onContinueAsGuest(): void {
-    this.router.navigate(['/compendium']);
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.loading = true;
+
+    this.authService.loginAsGuest()
+      .then(() => {
+        this.successMessage = 'Logged in as guest.';
+        this.router.navigate(['/compendium']);
+      })
+      .catch((error: any) => {
+        this.errorMessage = this.getFriendlyErrorMessage(error?.code ?? error?.message ?? 'Guest login failed.');
+        this.loading = false;
+      });
   }
 
   private getFriendlyErrorMessage(errorCode: string): string {

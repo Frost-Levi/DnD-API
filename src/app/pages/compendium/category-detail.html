@@ -28,6 +28,18 @@
       <div class="detail-hero">
         <div class="hero-content">
           <h1>{{ terminalItemData.name }}</h1>
+          <button 
+            class="btn-save"
+            (click)="addToCollection()"
+            [disabled]="savingToCollection || isSavedToCollection"
+            [class.saving]="savingToCollection"
+            [class.saved]="isSavedToCollection"
+          >
+            <span *ngIf="savingToCollection">Saving...</span>
+            <span *ngIf="!savingToCollection && isSavedToCollection">✓ Saved</span>
+            <span *ngIf="!savingToCollection && !isSavedToCollection">Save to Collection</span>
+          </button>
+          <p class="save-error" *ngIf="saveError">{{ saveError }}</p>
         </div>
       </div>
 

@@ -1,26 +1,50 @@
 import { Injectable, signal } from '@angular/core';
-import { getFirestore, collection, addDoc, serverTimestamp, query, orderBy, getDocs } from 'firebase/firestore';
-import { getApp, getApps, initializeApp } from 'firebase/app';
+import { collection, doc, persistentLocalCache, initializeFirestore, getDocs, getFirestore, query, serverTimestamp, setDoc } from 'firebase/firestore';
+import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { environment } from '../../environments/environment';
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import { DndApiService } from './dnd-api.service';
 
 @Injectable({ providedIn: 'root' })
 export class CollectionService {
-  private db = getApps().length ? getApp() : initializeApp(environment.firebase);
+  private readonly firebaseApp: FirebaseApp = getApps().length ? getApp() : initializeApp(environment.firebase);
   // Session-wide reactive collection state for the current user
   readonly collectionItems = signal<any[]>([]);
   private _currentUserId: string | null = null;
+  private readonly firestore = this.initializeFirestoreWithCache();
+
+  private initializeFirestoreWithCache() {
+    try {
+      return initializeFirestore(this.firebaseApp, {
+        cache: persistentLocalCache()
+      } as any);
+    } catch (err: any) {
+      // If already initialized, just get the instance
+      if (err?.code === 'firestore/already-initialized') {
+        return getFirestore(this.firebaseApp);
+      }
+      console.warn('[CollectionService] Failed to initialize Firestore with cache:', err);
+      return getFirestore(this.firebaseApp);
+    }
+  }
 
   private getFirestoreInstance() {
     // Use the initialized firebase app to get a Firestore instance
-    const app = getApps().length ? getApp() : initializeApp(environment.firebase);
-    return getFirestore(app);
+    return this.firestore;
   }
 
   async addToCollection(uid: string, entry: { title: string; path: string }): Promise<void> {
     const db = this.getFirestoreInstance();
     const colRef = collection(db, 'users', uid, 'collection');
+    const docId = encodeURIComponent(entry.path);
+    const docRef = doc(colRef, docId);
+    
+    // Check if item already exists in collection (prevent duplicates)
+    const existingItems = this.collectionItems();
+    if (existingItems.some(item => item.path === entry.path)) {
+      console.log('[CollectionService] Item already in collection:', entry.path);
+      return;
+    }
     
     // Generate a temporary ID for optimistic update
     const tempId = 'temp-' + Date.now();
@@ -38,8 +62,8 @@ export class CollectionService {
       
       // Write to Firestore in background
       console.log('[CollectionService] Writing to Firestore...');
-      const docRef = await addDoc(colRef, { ...entry, createdAt: serverTimestamp() });
-      console.log('[CollectionService] Added doc to Firestore:', docRef.id);
+      await setDoc(docRef, { ...entry, createdAt: serverTimestamp() }, { merge: true });
+      console.log('[CollectionService] Saved doc to Firestore:', docRef.id);
       
       // Replace temp ID with real ID
       if (uid === this._currentUserId) {
@@ -58,14 +82,19 @@ export class CollectionService {
   async getUserCollection(uid: string): Promise<any[]> {
     const db = this.getFirestoreInstance();
     const colRef = collection(db, 'users', uid, 'collection');
-    const q = query(colRef, orderBy('createdAt', 'desc'));
     try {
       console.log('[CollectionService] Fetching collection for', uid);
-      const snap = await getDocs(q);
+      const snap = await getDocs(query(colRef));
       const items = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
-      console.log('[CollectionService] Fetched items count', items.length);
+      console.log('[CollectionService] Fetched items count', items.length, 'items:', items);
+      items.sort((left, right) => {
+        const leftCreated = left.createdAt?.toMillis?.() ?? 0;
+        const rightCreated = right.createdAt?.toMillis?.() ?? 0;
+        return rightCreated - leftCreated;
+      });
       
-      // Update signal if this is the current user
+      // Update signal - we update if this matches current user or if current user ID matches
+      // This handles page reload cases where _currentUserId might be null initially
       if (uid === this._currentUserId) {
         this.collectionItems.set(items);
         console.log('[CollectionService] Updated collectionItems signal with', items.length, 'items');
@@ -99,10 +128,15 @@ export class CollectionService {
     this.collectionItems.set([]);
   }
 
+  // Check if an item is already in the collection by path
+  isItemInCollection(path: string): boolean {
+    return this.collectionItems().some(item => item.path === path);
+  }
+
   constructor(private dndApiService: DndApiService) {
     // watch auth state to prefetch collection + API categories on login
     try {
-      const auth = getAuth();
+      const auth = getAuth(this.firebaseApp);
       onAuthStateChanged(auth, (user) => {
         if (user && user.uid) {
           this._currentUserId = user.uid;

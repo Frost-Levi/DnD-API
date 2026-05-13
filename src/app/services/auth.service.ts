@@ -11,6 +11,7 @@ import {
   setPersistence,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInAnonymously,
   signOut,
   updateProfile,
   type Auth,
@@ -124,6 +125,13 @@ export class AuthService {
 
     const credential = await signInWithPopup(this.auth, this.googleProvider);
     this.saveRememberedState(credential.user.email ?? '', rememberMe);
+    return credential;
+  }
+
+  async loginAsGuest(): Promise<UserCredential> {
+    this.ensureFirebaseConfigured();
+    await this.setPersistenceMode(true);
+    const credential = await signInAnonymously(this.auth);
     return credential;
   }
 

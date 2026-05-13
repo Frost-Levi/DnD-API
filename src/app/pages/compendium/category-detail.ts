@@ -49,6 +49,9 @@ export class CategoryDetailComponent implements OnInit {
     this.items = [];
     this.isTerminalItem = false;
     this.terminalItemData = null;
+    this.savingToCollection = false;
+    this.isSavedToCollection = false;
+    this.saveError = '';
     this.cdr.markForCheck();
 
     const pathSegments: string[] = [];
@@ -71,6 +74,10 @@ export class CategoryDetailComponent implements OnInit {
             this.isTerminalItem = false;
             this.items = result.data;
           }
+          
+          // Check if this item is already in the collection
+          this.isSavedToCollection = this.collectionService.isItemInCollection(this.currentPath);
+          
           this.loading = false;
           this.cdr.markForCheck();
         });
@@ -279,6 +286,12 @@ export class CategoryDetailComponent implements OnInit {
       const user = this.authService.getCurrentUser();
       if (!user) {
         this.router.navigate(['/login']);
+        return;
+      }
+
+      // Don't save if already in collection
+      if (this.isSavedToCollection) {
+        console.log('[CategoryDetail] Item already in collection, skipping save');
         return;
       }
 

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { DndApiCategory, DndApiService } from '../../services/dnd-api.service';
@@ -12,7 +12,7 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './collection.html',
   styleUrl: './collection.scss'
 })
-export class CollectionComponent implements OnInit {
+export class CollectionComponent {
   private dndApiService = inject(DndApiService);
   private collectionService = inject(CollectionService);
   private authService = inject(AuthService);
@@ -25,11 +25,25 @@ export class CollectionComponent implements OnInit {
   // Expose the service's reactive collection signal directly to the template
   collectionItems = this.collectionService.collectionItems;
 
+  private readonly authRefreshEffect = effect(() => {
+    const user = this.authService.currentUser();
+
+    if (!user) {
+      return;
+    }
+
+    console.log('[CollectionComponent] Auth resolved, refreshing collection for user', user.uid);
+    this.collectionService.getUserCollection(user.uid).catch((err) => {
+      console.error('[CollectionComponent] Failed to load collection', err);
+      this.collectionError = 'Failed to load collection';
+    });
+  });
+
+  constructor() {
+    // The auth refresh effect is created as a field initializer so it runs in an injection context.
+  }
 
   ngOnInit() {
-    // The collection signal is prefetched at login and updated on saves.
-    // Template reads directly from collectionItems signal - no manual loading needed.
-    console.log('[CollectionComponent] initialized, reading from collectionItems signal');
   }
 
   async loadCategories() {
