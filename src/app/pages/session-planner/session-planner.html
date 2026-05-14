@@ -42,10 +42,22 @@
   }
 
   <!-- Add Link Modal -->
-  @if (showLinkModal()) {
+  @if (showLinkModal() || showEditLinkModal()) {
     <div class="modal-overlay">
       <div class="modal">
-        <h2>Add Link to Session</h2>
+        <h2>{{ showEditLinkModal() ? 'Edit Link' : 'Add Link to Session' }}</h2>
+        @if (!showEditLinkModal()) {
+          <select
+            class="modal-input"
+            [ngModel]="selectedCollectionItemId()"
+            (ngModelChange)="selectCollectionItem($event)"
+          >
+            <option value="">Choose from saved collection (optional)</option>
+            @for (item of savedCollectionItems(); track item.id) {
+              <option [value]="item.id">{{ item.title }}</option>
+            }
+          </select>
+        }
         <input 
           type="text" 
           [ngModel]="linkTitle()"
@@ -80,7 +92,7 @@
             (click)="submitAddLink()"
             [disabled]="!linkTitle().trim() || !linkPath().trim() || addingLink()"
           >
-            {{ addingLink() ? 'Adding...' : 'Add Link' }}
+            {{ addingLink() ? (showEditLinkModal() ? 'Saving...' : 'Adding...') : (showEditLinkModal() ? 'Save Changes' : 'Add Link') }}
           </button>
         </div>
       </div>
@@ -91,7 +103,7 @@
   @if (showEncounterModal()) {
     <div class="modal-overlay">
       <div class="modal">
-        <h2>Add Encounter Notes</h2>
+        <h2>{{ editingEncounterId() ? 'Edit Encounter Notes' : 'Add Encounter Notes' }}</h2>
         <input 
           type="text" 
           [ngModel]="encounterName()"
@@ -119,7 +131,7 @@
             (click)="submitAddEncounter()"
             [disabled]="!encounterName().trim() || addingEncounter()"
           >
-            {{ addingEncounter() ? 'Adding...' : 'Add Encounter' }}
+            {{ addingEncounter() ? (editingEncounterId() ? 'Saving...' : 'Adding...') : (editingEncounterId() ? 'Save Changes' : 'Add Encounter') }}
           </button>
         </div>
       </div>
@@ -130,7 +142,7 @@
   @if (showInitiativeModal()) {
     <div class="modal-overlay">
       <div class="modal">
-        <h2>Add Combatant to Initiative</h2>
+        <h2>{{ editingCombatantId() ? 'Edit Combatant' : 'Add Combatant to Initiative' }}</h2>
         <input 
           type="text" 
           [ngModel]="combatantName()"
@@ -183,7 +195,7 @@
             (click)="submitAddCombatant()"
             [disabled]="!combatantName().trim() || !combatantInitiative() || addingCombatant()"
           >
-            {{ addingCombatant() ? 'Adding...' : 'Add Combatant' }}
+            {{ addingCombatant() ? (editingCombatantId() ? 'Saving...' : 'Adding...') : (editingCombatantId() ? 'Save Changes' : 'Add Combatant') }}
           </button>
         </div>
       </div>
@@ -194,7 +206,7 @@
   @if (showNPCModal()) {
     <div class="modal-overlay">
       <div class="modal">
-        <h2>Add NPC</h2>
+        <h2>{{ editingNPCId() ? 'Edit NPC' : 'Add NPC' }}</h2>
         <input 
           type="text" 
           [ngModel]="npcName()"
@@ -229,7 +241,7 @@
             (click)="submitAddNPC()"
             [disabled]="!npcName().trim() || addingNPC()"
           >
-            {{ addingNPC() ? 'Adding...' : 'Add NPC' }}
+            {{ addingNPC() ? (editingNPCId() ? 'Saving...' : 'Adding...') : (editingNPCId() ? 'Save Changes' : 'Add NPC') }}
           </button>
         </div>
       </div>
@@ -240,7 +252,7 @@
   @if (showQuestModal()) {
     <div class="modal-overlay">
       <div class="modal">
-        <h2>Add Quest</h2>
+        <h2>{{ editingQuestId() ? 'Edit Quest' : 'Add Quest' }}</h2>
         <input 
           type="text" 
           [ngModel]="questTitle()"
@@ -268,7 +280,7 @@
             (click)="submitAddQuest()"
             [disabled]="!questTitle().trim() || addingQuest()"
           >
-            {{ addingQuest() ? 'Adding...' : 'Add Quest' }}
+            {{ addingQuest() ? (editingQuestId() ? 'Saving...' : 'Adding...') : (editingQuestId() ? 'Save Changes' : 'Add Quest') }}
           </button>
         </div>
       </div>
@@ -279,7 +291,7 @@
   @if (showChecklistModal()) {
     <div class="modal-overlay">
       <div class="modal">
-        <h2>Add Checklist Item</h2>
+        <h2>{{ editingChecklistItemId() ? 'Edit Checklist Item' : 'Add Checklist Item' }}</h2>
         <textarea 
           [ngModel]="checklistText()"
           (ngModelChange)="checklistText.set($event)"
@@ -301,7 +313,7 @@
             (click)="submitAddChecklistItem()"
             [disabled]="!checklistText().trim() || addingChecklistItem()"
           >
-            {{ addingChecklistItem() ? 'Adding...' : 'Add Item' }}
+            {{ addingChecklistItem() ? (editingChecklistItemId() ? 'Saving...' : 'Adding...') : (editingChecklistItemId() ? 'Save Changes' : 'Add Item') }}
           </button>
         </div>
       </div>
@@ -359,12 +371,16 @@
               @for (link of currentSession()!.links; track link.id) {
                 <div class="link-item">
                   <div class="link-info">
-                    <p class="link-title">{{ link.title }}</p>
+                    <button type="button" class="link-title-link" (click)="openLink(link.path)">{{ link.title }}</button>
+                    <p class="link-path">{{ link.path }}</p>
                     @if (link.notes) {
                       <p class="link-notes">{{ link.notes }}</p>
                     }
                   </div>
-                  <button class="btn-remove" (click)="sessionPlannerService.deleteLink(currentSession()!.id, link.id)">Remove</button>
+                  <div class="link-actions">
+                    <button class="btn-edit" (click)="editLink(link.id)">Edit</button>
+                    <button class="btn-remove" (click)="deleteLink(link.id)">Remove</button>
+                  </div>
                 </div>
               }
             }
@@ -386,7 +402,10 @@
                       <p class="encounter-notes">{{ encounter.notes }}</p>
                     }
                   </div>
-                  <button class="btn-remove" (click)="sessionPlannerService.deleteEncounter(currentSession()!.id, encounter.id)">Delete</button>
+                  <div class="item-actions">
+                    <button class="btn-edit" (click)="editEncounter(encounter.id)">Edit</button>
+                    <button class="btn-remove" (click)="deleteEncounter(encounter.id)">Delete</button>
+                  </div>
                 </div>
               }
             }
@@ -416,7 +435,10 @@
                     @if (combatant.notes) {
                       <p class="initiative-notes">{{ combatant.notes }}</p>
                     }
-                    <button class="btn-remove-small" (click)="removeFromInitiative(combatant.id)">Remove</button>
+                    <div class="item-actions">
+                      <button class="btn-edit" (click)="editCombatant(combatant.id)">Edit</button>
+                      <button class="btn-remove-small" (click)="removeFromInitiative(combatant.id)">Remove</button>
+                    </div>
                   </div>
                 }
               </div>
@@ -435,7 +457,10 @@
                 <div class="npc-item">
                   <div class="npc-header">
                     <h4>{{ npc.name }}</h4>
-                    <button class="btn-remove" (click)="sessionPlannerService.deleteNPC(currentSession()!.id, npc.id)">Delete</button>
+                    <div class="item-actions">
+                      <button class="btn-edit" (click)="editNPC(npc.id)">Edit</button>
+                      <button class="btn-remove" (click)="deleteNPC(npc.id)">Delete</button>
+                    </div>
                   </div>
                   @if (npc.description) {
                     <p class="npc-description">{{ npc.description }}</p>
@@ -469,7 +494,10 @@
                       <option value="completed">Completed</option>
                       <option value="abandoned">Abandoned</option>
                     </select>
-                    <button class="btn-remove" (click)="sessionPlannerService.deleteQuest(currentSession()!.id, quest.id)">Delete</button>
+                    <div class="item-actions">
+                      <button class="btn-edit" (click)="editQuest(quest.id)">Edit</button>
+                      <button class="btn-remove" (click)="deleteQuest(quest.id)">Delete</button>
+                    </div>
                   </div>
                   @if (quest.description) {
                     <p class="quest-description">{{ quest.description }}</p>
@@ -497,7 +525,10 @@
                       class="checklist-checkbox"
                     />
                     <span class="checklist-text">{{ item.text }}</span>
-                    <button class="btn-remove-small" (click)="sessionPlannerService.deleteChecklistItem(currentSession()!.id, item.id)">✕</button>
+                    <div class="item-actions">
+                      <button class="btn-edit" (click)="editChecklistItem(item.id)">Edit</button>
+                      <button class="btn-remove-small" (click)="deleteChecklistItem(item.id)">✕</button>
+                    </div>
                   </div>
                 }
               </div>

@@ -684,17 +684,34 @@ export class SessionPlannerService {
   async deleteSession(sessionId: string): Promise<void> {
     if (!this.currentUserId) throw new Error('User not logged in');
     const resolvedSessionId = this.resolveSessionId(sessionId);
+    const uid = this.currentUserId;
+
+    // Remove locally first so the UI updates immediately.
+    this.sessions.set(this.sessions().filter(session => session.id !== resolvedSessionId));
+    this.tempSessionIdMap.delete(sessionId);
+    this.tempSessionIdMap.delete(resolvedSessionId);
+
+    // Clean up any pending local state for this session.
+    this.removePendingCreate(uid, resolvedSessionId);
+    this.removePendingUpdate(uid, resolvedSessionId);
+
+    const pendingCreates = this.getPendingCreates(uid);
+    const pendingCreateExists = pendingCreates.some(session => session.id === resolvedSessionId);
+
+    if (pendingCreateExists) {
+      console.log('[SessionPlannerService] Deleted pending session locally:', resolvedSessionId);
+      return;
+    }
     
     try {
       const db = this.getFirestoreInstance();
-      const docRef = doc(db, 'users', this.currentUserId, 'sessions', resolvedSessionId);
+      const docRef = doc(db, 'users', uid, 'sessions', resolvedSessionId);
       await deleteDoc(docRef);
       console.log('[SessionPlannerService] Deleted session:', resolvedSessionId);
-      
-      // Reload sessions
-      await this.loadSessions(this.currentUserId);
     } catch (err) {
       console.error('[SessionPlannerService] Failed to delete session', err);
+      // Restore from the server/cache snapshot if the delete fails.
+      await this.loadSessions(uid);
       throw err;
     }
   }
@@ -737,6 +754,22 @@ export class SessionPlannerService {
     });
   }
 
+  async updateLink(sessionId: string, linkId: string, updates: Partial<SessionLink>): Promise<void> {
+    const { resolvedSessionId, session } = this.getSessionForWrite(sessionId);
+    if (!session) throw new Error('Session not found');
+
+    const link = session.links.find(l => l.id === linkId);
+    if (!link) throw new Error('Link not found');
+
+    Object.assign(link, updates, { id: link.id });
+    this.sessions.set([...this.sessions()]);
+    console.log('[SessionPlannerService] Updated link optimistically:', linkId);
+
+    this.updateSession(resolvedSessionId, { links: session.links }).catch(err => {
+      console.error('[SessionPlannerService] Failed to sync link update:', err);
+    });
+  }
+
   async addEncounter(sessionId: string, name: string, notes: string = ''): Promise<void> {
     const { resolvedSessionId, session } = this.getSessionForWrite(sessionId);
     if (!session) throw new Error('Session not found');
@@ -771,6 +804,22 @@ export class SessionPlannerService {
     // Background sync without blocking
     this.updateSession(resolvedSessionId, { encounters: session.encounters }).catch(err => {
       console.error('[SessionPlannerService] Failed to sync deletion:', err);
+    });
+  }
+
+  async updateEncounter(sessionId: string, encounterId: string, updates: Partial<Encounter>): Promise<void> {
+    const { resolvedSessionId, session } = this.getSessionForWrite(sessionId);
+    if (!session) throw new Error('Session not found');
+
+    const encounter = session.encounters.find(e => e.id === encounterId);
+    if (!encounter) throw new Error('Encounter not found');
+
+    Object.assign(encounter, updates, { id: encounter.id });
+    this.sessions.set([...this.sessions()]);
+    console.log('[SessionPlannerService] Updated encounter optimistically:', encounterId);
+
+    this.updateSession(resolvedSessionId, { encounters: session.encounters }).catch(err => {
+      console.error('[SessionPlannerService] Failed to sync encounter update:', err);
     });
   }
 
@@ -888,6 +937,22 @@ export class SessionPlannerService {
     });
   }
 
+  async updateQuest(sessionId: string, questId: string, updates: Partial<Quest>): Promise<void> {
+    const { resolvedSessionId, session } = this.getSessionForWrite(sessionId);
+    if (!session) throw new Error('Session not found');
+
+    const quest = session.quests.find(q => q.id === questId);
+    if (!quest) throw new Error('Quest not found');
+
+    Object.assign(quest, updates, { id: quest.id });
+    this.sessions.set([...this.sessions()]);
+    console.log('[SessionPlannerService] Updated quest optimistically:', questId);
+
+    this.updateSession(resolvedSessionId, { quests: session.quests }).catch(err => {
+      console.error('[SessionPlannerService] Failed to sync quest update:', err);
+    });
+  }
+
   // Checklist methods
   async addChecklistItem(sessionId: string, text: string): Promise<void> {
     const { resolvedSessionId, session } = this.getSessionForWrite(sessionId);
@@ -944,6 +1009,22 @@ export class SessionPlannerService {
     });
   }
 
+  async updateChecklistItem(sessionId: string, itemId: string, updates: Partial<ChecklistItem>): Promise<void> {
+    const { resolvedSessionId, session } = this.getSessionForWrite(sessionId);
+    if (!session) throw new Error('Session not found');
+
+    const item = session.checklist.find(i => i.id === itemId);
+    if (!item) throw new Error('Checklist item not found');
+
+    Object.assign(item, updates, { id: item.id });
+    this.sessions.set([...this.sessions()]);
+    console.log('[SessionPlannerService] Updated checklist item optimistically:', itemId);
+
+    this.updateSession(resolvedSessionId, { checklist: session.checklist }).catch(err => {
+      console.error('[SessionPlannerService] Failed to sync checklist update:', err);
+    });
+  }
+
   // Initiative methods
   async addInitiativeCombatant(sessionId: string, combatant: InitiativeCombatant): Promise<void> {
     const { resolvedSessionId, session } = this.getSessionForWrite(sessionId);
@@ -993,6 +1074,32 @@ export class SessionPlannerService {
         // ignore parse errors
       }
     }
+
+    await this.updateSession(resolvedSessionId, { encounters: session.encounters });
+  }
+
+  async updateInitiativeCombatant(sessionId: string, combatantId: string, updates: Partial<InitiativeCombatant>): Promise<void> {
+    const { resolvedSessionId, session } = this.getSessionForWrite(sessionId);
+    if (!session) throw new Error('Session not found');
+
+    const initiativeEncounter: any = session.encounters.find(e => e.name === 'INITIATIVE_TRACKER');
+    if (!initiativeEncounter) throw new Error('Initiative tracker not found');
+
+    let combatants: InitiativeCombatant[] = [];
+    try {
+      combatants = JSON.parse(initiativeEncounter.notes || '[]');
+    } catch {
+      combatants = initiativeEncounter.combatants || [];
+    }
+
+    const combatant = combatants.find(c => c.id === combatantId);
+    if (!combatant) throw new Error('Combatant not found');
+
+    Object.assign(combatant, updates, { id: combatant.id });
+    initiativeEncounter.notes = JSON.stringify(combatants);
+    initiativeEncounter.combatants = combatants;
+    this.sessions.set([...this.sessions()]);
+    console.log('[SessionPlannerService] Updated initiative combatant optimistically:', combatantId);
 
     await this.updateSession(resolvedSessionId, { encounters: session.encounters });
   }

@@ -28,6 +28,26 @@
   }
 }
 
+.item-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.btn-edit {
+  background: #e5e7eb;
+  color: #111827;
+  border: none;
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+
+  &:hover {
+    background: #d1d5db;
+  }
+}
+
 // Modal Styling
 .modal-overlay {
   position: fixed;
@@ -627,5 +647,62 @@
 
   .session-details {
     min-height: auto;
+  }
+}
+
+.saved-links {
+  .link-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .link-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex: 1;
+  }
+
+  .link-title-link {
+    background: none;
+    border: none;
+    padding: 0;
+    text-align: left;
+    color: #992e2e;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .link-path {
+    margin: 0;
+    color: #6b7280;
+    font-size: 0.9rem;
+    word-break: break-word;
+  }
+
+  .link-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .btn-edit {
+    background: #e5e7eb;
+    color: #111827;
+    border: none;
+    border-radius: 4px;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+
+    &:hover {
+      background: #d1d5db;
+    }
   }
 }
